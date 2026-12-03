@@ -470,3 +470,104 @@ body.v2 .v2-root .v2-card h3, body.v2 .v2-root .v2-screen h3{font-weight:800;let
 @media (max-width:640px){
   body.v2 .v2-root nav .v2-pill.v2-light{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid var(--line)}
 }
+
+/* Why page (why.html): the case for moving people from the screen to a
+   local church, in the home page's look. A row of four stats, a short point
+   beside one stat, the three steps, and the sources folded away. */
+body.v2 .v2-root .v2-why-hero{padding-bottom:24px}
+body.v2 .v2-root .v2-why-hero .v2-wrap{grid-template-columns:minmax(0,760px)}
+body.v2 .v2-root .why-belief{margin-top:20px;padding:4px 0 4px 16px;border-left:3px solid var(--terracotta);font-weight:700;font-size:1.08rem;color:var(--ink);max-width:46ch}
+body.v2 .v2-root .why-section{padding:24px 0 56px}
+body.v2 .v2-root .why-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 0 48px}
+body.v2 .v2-root .why-stat{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;padding:22px 22px 20px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}
+body.v2 .v2-root .why-label{font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+body.v2 .v2-root .why-big{display:flex;align-items:baseline;gap:4px 10px;font:800 2.4rem/1.05 var(--sans);letter-spacing:-.035em;color:var(--ink);white-space:nowrap}
+body.v2 .v2-root .why-grid .why-big{font-size:clamp(1.6rem,2.3vw,2.1rem)}
+body.v2 .v2-root .why-big i{font-style:normal;font-weight:400;font-size:1.4rem;color:var(--ink-3)}
+body.v2 .v2-root .why-big em{font-family:var(--sans);font-style:normal;font-weight:500;font-size:1rem;letter-spacing:0;color:var(--ink-3)}
+body.v2 .v2-root .why-spark{display:block;width:160px;height:52px;margin:2px 0}
+body.v2 .v2-root .why-note{font-size:.95rem;line-height:1.55;color:var(--ink-2)}
+body.v2 .v2-root .why-note small{display:block;margin-top:6px;font-size:.78rem;color:var(--ink-3)}
+body.v2 .v2-root .why-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 40px;align-items:center;margin:0 0 48px}
+body.v2 .v2-root .why-prose{max-width:62ch;margin:0 0 48px}
+body.v2 .v2-root .why-split .why-prose{margin:0}
+body.v2 .v2-root .why-prose h2{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:0 0 12px}
+body.v2 .v2-root .why-prose h2 em{font-family:var(--display)}
+body.v2 .v2-root .why-prose p{font-size:1.05rem;line-height:1.65;color:var(--ink-2);margin:0 0 14px}
+body.v2 .v2-root .why-prose .why-close{font-weight:700;color:var(--ink)}
+body.v2 .v2-root .why-path{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px;counter-reset:w}
+body.v2 .v2-root .why-path li{position:relative;padding:14px 16px 14px 56px;border-radius:14px;background:#fff;border:1px solid var(--line);color:var(--ink-2);line-height:1.55}
+body.v2 .v2-root .why-path li::before{counter-increment:w;content:counter(w);position:absolute;left:16px;top:13px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--ivory);font-weight:700;font-size:.85rem}
+body.v2 .v2-root .why-path li b{color:var(--ink)}
+body.v2 .v2-root .why-sources-fold{padding:0;border-radius:14px;background:#fff;border:1px solid var(--line)}
+body.v2 .v2-root .why-sources-fold summary{padding:16px 18px;font-size:.95rem}
+body.v2 .v2-root .why-sources{margin:0 18px 14px;padding-left:18px;font-size:.9rem;line-height:1.55;display:grid;gap:6px}
+body.v2 .v2-root .why-sources a{color:var(--terracotta);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+body.v2 .v2-root .why-fine{margin:0 18px 14px;font-size:.85rem;color:var(--ink-3)}
+@media (max-width:980px){ body.v2 .v2-root .why-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:640px){
+  body.v2 .v2-root .v2-why-hero{padding:22px 0 12px}
+  body.v2 .v2-root .why-belief{font-size:1rem;margin-top:16px}
+  body.v2 .v2-root .why-section{padding:16px 0 40px}
+  body.v2 .v2-root .why-grid{gap:10px;margin-bottom:36px}
+  body.v2 .v2-root .why-stat{padding:14px 14px 12px;
+    background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(18px) saturate(115%);backdrop-filter:blur(18px) saturate(115%);
+    border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 28px -16px rgba(24,24,23,.22)}
+  body.v2 .v2-root .why-grid .why-big{font-size:clamp(.9rem,5.2vw,1.45rem);gap:2px 5px}
+  body.v2 .v2-root .why-big i{font-size:1rem}
+  body.v2 .v2-root .why-big em{font-size:.85rem}
+  body.v2 .v2-root .why-grid .why-spark{width:100%;height:34px}
+  body.v2 .v2-root .why-label{font-size:.66rem;letter-spacing:.1em}
+  body.v2 .v2-root .why-note{font-size:.82rem}
+  body.v2 .v2-root .why-split{grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:36px}
+  body.v2 .v2-root .why-prose{margin-bottom:36px}
+  body.v2 .v2-root .why-prose h2{font-size:1.75rem}
+  body.v2 .v2-root .why-prose p{font-size:1rem}
+}
+
+/* Phones: the side menu (menu.js). A round button beside Sign in opens a
+   panel that slides in from the right over a soft scrim. Above phone width
+   none of it shows; the header links are visible there. */
+body.v2 .v2-menu-btn, body.v2 .v2-menu, body.v2 .v2-menu-scrim{display:none}
+@media (max-width:640px){
+  body.v2 .v2-root .v2-nav-links{gap:8px}
+  body.v2 .v2-root .v2-nav-links .v2-pill{white-space:nowrap}
+  @media (max-width:330px){ body.v2 .v2-root .v2-nav-links{gap:6px} body.v2 .v2-root nav .v2-pill.v2-light{padding:7px 12px} }
+  body.v2 .v2-menu-btn{display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;
+    background:#fff;border:1px solid var(--line);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 1px 2px rgba(24,24,23,.04),0 10px 28px -16px rgba(24,24,23,.22)}
+  body.v2 .v2-menu-btn span, body.v2 .v2-menu-btn span::before, body.v2 .v2-menu-btn span::after{display:block;width:16px;height:2px;border-radius:2px;background:currentColor;position:relative}
+  body.v2 .v2-menu-btn span::before, body.v2 .v2-menu-btn span::after{content:"";position:absolute;left:0}
+  body.v2 .v2-menu-btn span::before{top:-5px}
+  body.v2 .v2-menu-btn span::after{top:5px}
+
+  body.v2 .v2-menu-scrim{display:block;position:fixed;inset:0;z-index:30;background:rgba(24,24,23,.32);
+    opacity:0;visibility:hidden;transition:opacity .28s cubic-bezier(.4,0,.2,1),visibility 0s .28s}
+  body.v2 .v2-menu-scrim.open{opacity:1;visibility:visible;transition:opacity .28s cubic-bezier(.4,0,.2,1),visibility 0s}
+
+  body.v2 .v2-menu{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;z-index:31;
+    width:min(300px,84vw);padding:calc(16px + env(safe-area-inset-top,0px)) 22px calc(24px + env(safe-area-inset-bottom,0px));
+    background:var(--ivory);box-shadow:-24px 0 48px -24px rgba(24,24,23,.35);
+    font-family:var(--sans);color:var(--ink);
+    transform:translateX(105%);visibility:hidden;
+    transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s .32s}
+  body.v2 .v2-menu.open{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s}
+  body.v2 .v2-menu-close{align-self:flex-end;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;
+    background:#fff;border:1px solid var(--line);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  body.v2 .v2-menu-close span, body.v2 .v2-menu-close span::after{display:block;width:16px;height:2px;border-radius:2px;background:currentColor;transform:rotate(45deg)}
+  body.v2 .v2-menu-close span::after{content:"";transform:rotate(90deg)}
+  body.v2 .v2-menu-links{display:grid;margin-top:20px}
+  body.v2 .v2-menu-links a{display:block;padding:14px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;
+    font-size:1.25rem;font-weight:700;letter-spacing:-.02em}
+  body.v2 .v2-menu-links a.v2-on{color:var(--terracotta)}
+  body.v2 .v2-menu-cta{margin-top:auto;justify-content:center;padding:14px 20px;font-size:1rem;text-decoration:none}
+  html.v2-menu-locked, html.v2-menu-locked body{overflow:hidden}
+}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){
+  body.v2 .v2-menu, body.v2 .v2-menu.open, body.v2 .v2-menu-scrim, body.v2 .v2-menu-scrim.open{transition:none}
+}
+@media (max-width:640px){
+  /* The panel sits outside .v2-root, so its button carries its own look. */
+  body.v2 .v2-menu-cta{display:flex;align-items:center;border-radius:999px;background:var(--ink);color:var(--ivory);font-weight:600;
+    box-shadow:0 8px 20px -10px rgba(24,24,23,.55)}
+}
