@@ -529,6 +529,7 @@ body.v2 .v2-root .v2-final::before{content:"";position:absolute;left:0;right:0;b
   body.v2 .v2-root .v2-hero .v2-wrap>div:first-child{display:contents}
   body.v2 .v2-root .v2-hero .v2-stage{order:1;margin-top:30px}
   body.v2 .v2-root .v2-hero .v2-glass{order:2;margin-top:30px}
+}
 
 /* Why page (why.html): the case for moving people from the screen to a
    local church, in the home page's look. A row of four stats, a short point
