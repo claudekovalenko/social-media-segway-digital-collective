@@ -631,3 +631,6 @@ body.v2 .v2-menu-btn, body.v2 .v2-menu, body.v2 .v2-menu-scrim{display:none}
   body.v2 .v2-menu-cta{display:flex;align-items:center;border-radius:999px;background:var(--ink);color:var(--ivory);font-weight:600;
     box-shadow:0 8px 20px -10px rgba(24,24,23,.55)}
 }
+
+/* Home headline: the red phrase starts its own line at every width. */
+body.v2 .v2-root .v2-hero h1 .v2-h1-line{display:block}
