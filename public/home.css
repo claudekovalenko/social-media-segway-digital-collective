@@ -478,7 +478,7 @@ body.v2 .v2-root .v2-float .v2-dot{background:var(--step-1);box-shadow:0 0 0 4px
    phrases in Fraunces italic, like the swash of "Jesus". */
 body.v2 .v2-root{--serif:var(--sans)}
 body.v2 .v2-root h1, body.v2 .v2-root h2{font-family:var(--sans);font-weight:800;letter-spacing:-.035em;font-variation-settings:normal}
-body.v2 .v2-root h1 em, body.v2 .v2-root h2 em, body.v2 .v2-root .v2-screen h3 em{
+body.v2 .v2-root h1 em, body.v2 .v2-root h2 em, body.v2 .v2-root .v2-screen h3 em, body.v2 .v2-root .v2-setup h3 em{
   font-family:var(--display);font-style:italic;font-weight:700;letter-spacing:-.02em;
   font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144}
 body.v2 .v2-root .v2-card h3, body.v2 .v2-root .v2-screen h3{font-weight:800;letter-spacing:-.03em}
@@ -634,3 +634,54 @@ body.v2 .v2-menu-btn, body.v2 .v2-menu, body.v2 .v2-menu-scrim{display:none}
 
 /* Home headline: the red phrase starts its own line at every width. */
 body.v2 .v2-root .v2-hero h1 .v2-h1-line{display:block}
+
+/* Home "How you get your link": four steps beside a click-through example of
+   the setup a creator sees once approved (setup-demo.js). */
+body.v2 .v2-root .v2-get .v2-split{align-items:start}
+body.v2 .v2-root .v2-getsteps{list-style:none;margin:26px 0 28px;padding:0;display:grid;gap:4px;position:relative}
+body.v2 .v2-root .v2-getsteps::before{content:"";position:absolute;left:19px;top:22px;bottom:22px;width:2px;background:repeating-linear-gradient(180deg,var(--line) 0 8px,transparent 8px 14px)}
+body.v2 .v2-root .v2-getsteps li{display:flex;gap:16px;align-items:center;padding:8px 0;position:relative}
+body.v2 .v2-root .v2-getsteps i{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--ivory);border:2px solid var(--ink);font:700 1rem var(--sans);font-style:normal}
+body.v2 .v2-root .v2-getsteps li:first-child i{background:var(--ink);color:var(--ivory)}
+body.v2 .v2-root .v2-getsteps b{display:block;font-size:1.02rem}
+body.v2 .v2-root .v2-getsteps span{display:block;font-size:.9rem;color:var(--ink-3);line-height:1.45}
+body.v2 .v2-root .v2-setup{border-radius:var(--r);background:#fff;border:1px solid var(--line);padding:18px 18px 14px;overflow:hidden;overflow:clip;box-shadow:0 30px 60px -40px rgba(24,24,23,.4);min-width:0}
+body.v2 .v2-root .v2-setup-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.92rem}
+body.v2 .v2-root .v2-setup-top span{font-size:.72rem;font-weight:600;color:var(--ink-3);border:1px dashed var(--line);border-radius:999px;padding:3px 9px}
+body.v2 .v2-root .v2-setup-dots{list-style:none;margin:12px 0 18px;padding:0;display:flex;gap:5px}
+body.v2 .v2-root .v2-setup-dots li{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
+body.v2 .v2-root .v2-setup-dots li.on{background:var(--ink)}
+body.v2 .v2-root .v2-setup-dots li.done{background:var(--terracotta)}
+/* All slides share one grid cell, so the box is as tall as the tallest one
+   and does not jump between steps. */
+body.v2 .v2-root .v2-setup-stage{display:grid}
+body.v2 .v2-root .v2-setup-slide{grid-area:1/1;min-width:0}
+body.v2 .v2-root .v2-setup-slide:not(.on){display:none}
+body.v2 .v2-root .v2-setup-js .v2-setup-slide:not(.on){display:block;visibility:hidden;opacity:0;transform:translateX(28px)}
+body.v2 .v2-root .v2-setup-js .v2-setup-slide.past{transform:translateX(-28px)}
+body.v2 .v2-root .v2-setup-js .v2-setup-slide{transition:opacity .3s ease,transform .38s cubic-bezier(.2,.7,.2,1),visibility .38s}
+body.v2 .v2-root .v2-setup-k{margin:0 0 4px;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--terracotta)}
+body.v2 .v2-root .v2-setup h3{margin:0 0 6px;font-size:1.4rem;line-height:1.15;font-weight:800;letter-spacing:-.03em}
+body.v2 .v2-root .v2-setup-slide>p:not(.v2-setup-k){margin:0 0 14px;font-size:.92rem;color:var(--ink-2);line-height:1.5}
+body.v2 .v2-root .v2-setup-opt{border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 36px;margin:0 0 8px;position:relative;background:#fff}
+body.v2 .v2-root .v2-setup-opt::before{content:"";position:absolute;left:12px;top:13px;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line);box-sizing:border-box}
+body.v2 .v2-root .v2-setup-opt.v2-sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+body.v2 .v2-root .v2-setup-opt.v2-sel::before{border:4px solid var(--ink)}
+body.v2 .v2-root .v2-setup-opt b{display:block;font-size:.92rem;overflow-wrap:anywhere}
+body.v2 .v2-root .v2-setup-opt small{display:block;font-size:.8rem;color:var(--ink-3)}
+body.v2 .v2-root .v2-setup-mail{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;font-size:.88rem;background:var(--ivory-3)}
+body.v2 .v2-root .v2-setup-mail span{color:var(--ink-2)}
+body.v2 .v2-root .v2-setup-mail i{font-style:normal;justify-self:start;background:var(--ink);color:var(--ivory);border-radius:8px;padding:6px 12px;font-weight:600;font-size:.82rem}
+body.v2 .v2-root .v2-setup-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+body.v2 .v2-root .v2-setup-nav[hidden]{display:none}
+body.v2 .v2-root .v2-setup-nav button{font:600 .9rem var(--sans);border-radius:999px;padding:9px clamp(12px,4vw,18px);cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);width:auto;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+body.v2 .v2-root .v2-setup-nav .v2-setup-next{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
+body.v2 .v2-root .v2-setup-nav button:disabled{opacity:.4;cursor:default}
+body.v2 .v2-root .v2-setup-count{font-size:.82rem;color:var(--ink-3);white-space:nowrap}
+body.v2 .v2-root .v2-setup-field{border:1px solid var(--ink);box-shadow:0 0 0 1px var(--ink);border-radius:12px;padding:8px 12px;background:#fff}
+body.v2 .v2-root .v2-setup-field small{display:block;font-size:.76rem;color:var(--ink-3)}
+body.v2 .v2-root .v2-setup-field b{display:block;font-size:.92rem;font-weight:500;overflow-wrap:anywhere}
+body.v2 .v2-root .v2-setup-fine{margin:8px 0 0;font-size:.8rem;color:var(--ink-3);line-height:1.45}
+@media (prefers-reduced-motion:reduce){
+  body.v2 .v2-root .v2-setup-js .v2-setup-slide,body.v2 .v2-root .v2-setup-dots li{transition:none}
+}
