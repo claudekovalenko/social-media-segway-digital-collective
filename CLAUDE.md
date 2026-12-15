@@ -465,6 +465,12 @@ something that works today.
    only; our database stays authoritative for leads and consent. Sync is one
    way, after our consent check; unsubscribes through the site are passed on.
    See "Follow-up email through MailerLite" in README.md.
+   **GoHighLevel** can take MailerLite's place (owner's choice, for leads and
+   follow-up email): built the same way, off until `GHL_API_KEY` and
+   `GHL_LOCATION_ID` are set, and it wins over MailerLite so a person is never
+   sent to both. It keeps email, name, source and step/creator tags. Tested
+   only against a stand-in API so far. See "Follow-up email through
+   GoHighLevel" in README.md.
 
 # Assumptions awaiting the owner's confirmation
 

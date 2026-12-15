@@ -3,7 +3,7 @@ import { connect, postgresD1 } from './pg.js';
 import { COPY_ORDER, copyPage, finish as finishCopy, compareCounts } from './copy-to-postgres.js';
 import { handlePlatform, sendFollowUp } from './platform-routes.js';
 import { enrichContact } from './enrich.js';
-import { platform, rateLimited, uncount, clientIp, isRealDate, recordId } from './platform.js';
+import { platform, rateLimited, uncount, clientIp, isRealDate, recordId, followUpHandoff } from './platform.js';
 
 // Cloudflare Worker backend for the Faith Journey funnel.
 // Static files in public/ are served by Workers Assets; this handles /api/* and /c/*.
@@ -1227,8 +1227,8 @@ async function handle(req, env, ctx) {
         return json({
           creator: creatorPublic, leads, counts, role: me.role,
           link: `/${me.creator_slug}`, defaults: await defaultLinks(db),
-          email_configured: Boolean(env.MAILERLITE_API_KEY || (env.RESEND_API_KEY && env.EMAIL_FROM)),
-          email_provider: env.MAILERLITE_API_KEY ? 'mailerlite' : (env.RESEND_API_KEY && env.EMAIL_FROM ? 'resend' : null),
+          email_configured: Boolean(followUpHandoff(env) || (env.RESEND_API_KEY && env.EMAIL_FROM)),
+          email_provider: followUpHandoff(env) || (env.RESEND_API_KEY && env.EMAIL_FROM ? 'resend' : null),
           email_verified: account ? Boolean(account.email_verified_at) : null,
         });
       }
@@ -1365,8 +1365,8 @@ async function handle(req, env, ctx) {
             contact_id: recorded.contact_id, response_id: recorded.response_id, creator, step, name, email,
             defaults: await defaultLinks(db), settings: await db.settings().catch(() => ({})),
           });
-          // A MailerLite handoff sends nothing from here, so the visitor never waits on it.
-          if (env.MAILERLITE_API_KEY) after(followUp().catch((e) => console.error('follow-up handoff failed', e.message)));
+          // A GoHighLevel or MailerLite handoff sends nothing from here, so the visitor never waits on it.
+          if (followUpHandoff(env)) after(followUp().catch((e) => console.error('follow-up handoff failed', e.message)));
           else emailed = 'sent' === await followUp();
         } catch (err) {
           console.error('platform record failed', err.message);

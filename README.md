@@ -469,6 +469,51 @@ Setup:
 4. Send one test response, then build an automation for each group in
    MailerLite (trigger: *joins group*).
 
+**Follow-up email through GoHighLevel.** With the repository secrets
+`GHL_API_KEY` and `GHL_LOCATION_ID` set, follow-ups go to GoHighLevel instead
+(it takes priority over MailerLite, so nobody is handed to both). Someone who
+sends a step and agreed to emails is added (or updated) as a GoHighLevel contact
+with their name, source *Jesus People Network*, and two tags: the step
+(`jpn-know-god`, `jpn-grow-with-god` or `jpn-get-connected`) and the creator
+(`jpn-creator-<link name>`, or `jpn-creator-default` for the main site). The
+emails are written in GoHighLevel: one workflow per step tag, triggered when
+that tag is added. A returning person keeps their earlier tags and only gets
+the new one, so only the new step's workflow starts.
+
+- *Source of truth:* our database stays the record of leads and consent.
+  GoHighLevel holds email, name, source and the tags; no phone or city.
+- *Sync:* one way, once per response, after our own consent check. Someone with
+  email DND on in GoHighLevel (for example, they unsubscribed there) is logged
+  as `suppressed` and never tagged again; DND is never turned off from here.
+  Unsubscribing through the site's link turns on email DND in GoHighLevel (and
+  in MailerLite too if that key is still set), recorded on the contact's history.
+- *Failure:* same as MailerLite: after the visitor's reply, 8 seconds per call,
+  logged in `communications` as `synced`, `suppressed` or `failed` with the
+  reason. The only retry is one more try at the tags call after a server error
+  or dropped connection, since the contact already exists by then. A
+  rate-limit refusal (HTTP 429) is a `failed` row.
+- *Unsubscribes:* unsubscribing through the site also writes email DND for that
+  address in GoHighLevel, creating a contact that holds only the email if they
+  were never sent there, so GoHighLevel can't email them later. Once DND is on
+  there it stays on: responding again on a creator's page doesn't turn GoHighLevel
+  emails back on (that is done by hand in GoHighLevel).
+- *Tested:* only against a stand-in for HighLevel's API (`node tests/ghl.mjs`,
+  `--trace` prints every call). The paths and the `Version: 2021-07-28` header
+  follow HighLevel's API v2 docs but have not yet been run against a real
+  GoHighLevel account.
+- *Turning it off:* delete both repository secrets and remove them from the
+  Worker (`npx wrangler secret delete GHL_API_KEY`, same for `GHL_LOCATION_ID`).
+
+Setup:
+1. In the GoHighLevel sub-account, *Settings → Private Integrations*: create one
+   with the scopes *View Contacts* and *Edit Contacts*. Save the token as
+   `GHL_API_KEY` and the sub-account's Location ID (*Settings → Business
+   Profile*) as `GHL_LOCATION_ID`.
+2. *Settings → Email Services*: add a dedicated sending subdomain. Whoever
+   manages the domain adds the DNS records GoHighLevel shows.
+3. Send one test response, then build a workflow per step tag (trigger:
+   *Contact Tag* added).
+
 **Analytics.** `GET /api/analytics` returns visitors, the funnel
 (visitors → Know God opened → form sent → reported commitment), responses by
 type, visitors by source and, for admins, totals by creator. The creator

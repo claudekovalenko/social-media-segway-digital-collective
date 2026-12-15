@@ -714,6 +714,105 @@ export async function unsubscribeInMailerLite(env, email, fetchFn = fetch) {
   }
 }
 
+// ---- GoHighLevel ---------------------------------------------------------------
+// With GHL_API_KEY (a sub-account Private Integration token, scopes
+// contacts.write and contacts.readonly) and GHL_LOCATION_ID set, follow-ups are
+// handed to GoHighLevel instead of MailerLite or our own email: the person is
+// added (or updated) as a contact and tagged with the step they took and the
+// creator they came through. A GHL workflow triggered by the step tag sends the
+// emails. Our database stays the record of leads and consent; GHL keeps only
+// email, name, source and those tags. Someone who has email DND on in GHL (for
+// example, unsubscribed there) is never tagged again from here, and DND is never
+// switched off from here.
+// Paths and the Version header follow HighLevel's API v2 docs (2021-07-28);
+// they have only been tested against a stand-in server (tests/ghl.mjs).
+const GHL_API = 'https://services.leadconnectorhq.com';
+const GHL_VERSION = '2021-07-28';
+export const GHL_TAGS = {
+  reported_commitment: 'jpn-know-god',
+  discipleship_start: 'jpn-grow-with-god',
+  church_connection: 'jpn-get-connected',
+};
+const GHL_TIMEOUT_MS = 8000;
+
+export function ghlConfigured(env) {
+  return Boolean(String(env.GHL_API_KEY || '').trim() && String(env.GHL_LOCATION_ID || '').trim());
+}
+
+// Which outside service takes follow-ups, if any. GoHighLevel wins when both
+// are set, so a person is never handed to two senders.
+export function followUpHandoff(env) {
+  if (ghlConfigured(env)) return 'ghl';
+  if (env.MAILERLITE_API_KEY) return 'mailerlite';
+  return null;
+}
+
+async function ghlFetch(env, path, init = {}, fetchFn = fetch) {
+  const res = await fetchFn(GHL_API + path, {
+    ...init,
+    signal: AbortSignal.timeout(GHL_TIMEOUT_MS),
+    headers: { authorization: `Bearer ${env.GHL_API_KEY}`, version: GHL_VERSION, 'content-type': 'application/json', accept: 'application/json' },
+  });
+  const body = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, body };
+}
+
+function ghlError(r) {
+  const m = r.body && (r.body.message || r.body.error);
+  if (!m) return `HTTP ${r.status}`;
+  return typeof m === 'string' ? m : Array.isArray(m) ? m.join('; ') : JSON.stringify(m);
+}
+
+function emailBlocked(contact) {
+  if (!contact) return false;
+  if (contact.dnd === true) return true;
+  const st = contact.dndSettings && contact.dndSettings.Email && contact.dndSettings.Email.status;
+  return st === 'active' || st === 'permanent';
+}
+
+export async function syncToGHL(env, { email, name, type, creator_slug }, fetchFn = fetch) {
+  try {
+    const stepTag = GHL_TAGS[type];
+    if (!stepTag) return { status: 'skipped', provider: 'ghl', error: `no tag for ${type}` };
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    const contactBody = { locationId: env.GHL_LOCATION_ID, email: String(email || '').trim().toLowerCase(), firstName: parts[0] || '', source: 'Jesus People Network' };
+    if (parts.length > 1) contactBody.lastName = parts.slice(1).join(' ');
+    // Tags go in a separate call: the upsert would replace a returning
+    // person's existing tags, while the tags call only adds.
+    const up = await ghlFetch(env, '/contacts/upsert', { method: 'POST', body: JSON.stringify(contactBody) }, fetchFn);
+    if (!up.ok) return { status: 'failed', provider: 'ghl', error: ghlError(up) };
+    const contact = up.body && up.body.contact;
+    if (!contact || !contact.id) return { status: 'failed', provider: 'ghl', error: `unexpected reply (HTTP ${up.status})` };
+    if (emailBlocked(contact)) return { status: 'suppressed', provider: 'ghl', provider_id: String(contact.id), error: 'email DND in GoHighLevel' };
+    const slug = String(creator_slug || 'default').toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 60);
+    const tagIt = () => ghlFetch(env, `/contacts/${encodeURIComponent(contact.id)}/tags`, {
+      method: 'POST', body: JSON.stringify({ tags: [stepTag, `jpn-creator-${slug}`] }),
+    }, fetchFn);
+    // The contact exists now; one more try on a server error or a dropped
+    // connection, so a passing hiccup doesn't leave them untagged (no email).
+    let tg = await tagIt().catch((e) => ({ ok: false, status: 0, body: { message: e.message } }));
+    if (!tg.ok && (tg.status === 0 || tg.status >= 500)) tg = await tagIt().catch((e) => ({ ok: false, status: 0, body: { message: e.message } }));
+    if (!tg.ok) return { status: 'failed', provider: 'ghl', provider_id: String(contact.id), error: `tags: ${ghlError(tg)}` };
+    return { status: 'synced', provider: 'ghl', provider_id: String(contact.id) };
+  } catch (err) {
+    return { status: 'failed', provider: 'ghl', error: err.message };
+  }
+}
+
+// Someone who unsubscribes through us gets email DND in GoHighLevel too.
+export async function unsubscribeInGHL(env, email, fetchFn = fetch) {
+  if (!ghlConfigured(env) || !email) return { status: 'skipped' };
+  try {
+    const r = await ghlFetch(env, '/contacts/upsert', {
+      method: 'POST',
+      body: JSON.stringify({ locationId: env.GHL_LOCATION_ID, email: String(email).trim().toLowerCase(), dndSettings: { Email: { status: 'active', message: 'Unsubscribed through Jesus People Network' } } }),
+    }, fetchFn);
+    return r.ok ? { status: 'unsubscribed' } : { status: 'failed', error: ghlError(r) };
+  } catch (err) {
+    return { status: 'failed', error: err.message };
+  }
+}
+
 // Resend when RESEND_API_KEY and EMAIL_FROM are set; otherwise the send is
 // logged as skipped so the rest of the flow still works.
 export async function sendEmail(env, { to, subject, html, text, tags }) {

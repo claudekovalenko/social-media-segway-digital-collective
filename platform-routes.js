@@ -4,7 +4,7 @@
 
 import {
   platform, sendEmail, renderEmail, fillTokens, DEFAULT_TEMPLATES, RESPONSE_TYPES,
-  syncToMailerLite, unsubscribeInMailerLite,
+  syncToMailerLite, unsubscribeInMailerLite, syncToGHL, unsubscribeInGHL, followUpHandoff, ghlConfigured,
   EVENT_TYPES, rateLimited, clientIp, toCsv, TERMS_VERSION, FAITH_VERSION, CONSENT_VERSION,
   isRealDate, dateParam, recordId,
 } from './platform.js';
@@ -58,9 +58,13 @@ export async function sendFollowUp(env, url, db, pf, { contact_id, response_id, 
   }
   const contact = await pf.contactById(contact_id).catch(() => null);
   if (!contact) return 'skipped';
-  // MailerLite sends the emails (and carries its own unsubscribe link) when it's set up.
-  if (env.MAILERLITE_API_KEY) {
-    const r = await syncToMailerLite(env, { email, name, type });
+  // GoHighLevel or MailerLite sends the emails (and carries its own unsubscribe
+  // link) when one is set up; GoHighLevel wins if both are.
+  const handoff = followUpHandoff(env);
+  if (handoff) {
+    const r = handoff === 'ghl'
+      ? await syncToGHL(env, { email, name, type, creator_slug: creator?.slug || 'default' })
+      : await syncToMailerLite(env, { email, name, type });
     await pf.logCommunication({ contact_id, response_id, creator_slug: creator?.slug || 'default', template: type, to_address: email,
       provider: r.provider, provider_id: r.provider_id, status: r.status, error: r.error });
     return r.status;
@@ -238,16 +242,21 @@ export async function handlePlatform(req, url, env, db, whoami, hashPassword, si
     if (!id || !expect || sig !== expect) return new Response('That link is not valid.', { status: 400 });
     await pf.unsubscribe(id);
     await pf.audit('contact', 'contact.unsubscribed', String(id));
-    // Passed on to MailerLite and recorded either way, so a failed hand-off shows on the
-    // contact's history (and in the admin's email counts) instead of only in a server log.
+    // Passed on to GoHighLevel and MailerLite (whichever are set up) and recorded
+    // either way, so a failed hand-off shows on the contact's history (and in the
+    // admin's email counts) instead of only in a server log. Both are told, so
+    // switching services never leaves someone subscribed in the other.
     const who = await pf.contactById(id).catch(() => null);
-    if (env.MAILERLITE_API_KEY && who && who.email) {
-      const ml = await unsubscribeInMailerLite(env, who.email);
+    const passOn = [];
+    if (ghlConfigured(env)) passOn.push(['ghl', 'GoHighLevel', unsubscribeInGHL]);
+    if (env.MAILERLITE_API_KEY) passOn.push(['mailerlite', 'MailerLite', unsubscribeInMailerLite]);
+    for (const [provider, label, unsubscribeThere] of (who && who.email ? passOn : [])) {
+      const r = await unsubscribeThere(env, who.email);
       await pf.logCommunication({ contact_id: id, creator_slug: who.creator_slug || 'default', template: 'unsubscribe', to_address: who.email,
-        provider: 'mailerlite', status: ml.status === 'unsubscribed' ? 'unsubscribed' : 'failed', error: ml.error || null }).catch(() => {});
-      if (ml.status !== 'unsubscribed') {
-        await pf.audit('system', 'mailerlite.unsubscribe_failed', String(id), ml.error || '').catch(() => {});
-        console.error('MailerLite unsubscribe failed', ml.error);
+        provider, status: r.status === 'unsubscribed' ? 'unsubscribed' : 'failed', error: r.error || null }).catch(() => {});
+      if (r.status !== 'unsubscribed') {
+        await pf.audit('system', `${provider}.unsubscribe_failed`, String(id), r.error || '').catch(() => {});
+        console.error(`${label} unsubscribe failed`, r.error);
       }
     }
     return new Response('<!doctype html><meta charset="utf-8"><body style="font-family:system-ui;padding:40px;max-width:480px;margin:auto"><h2>You’re unsubscribed.</h2><p>We won’t email you again. If you change your mind, respond on a creator’s page any time.</p>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
@@ -393,8 +402,8 @@ export async function handlePlatform(req, url, env, db, whoami, hashPassword, si
     return json({
       registration_mode: settings.registration_mode === 'approval' ? 'approval' : 'open',
       templates, defaults: DEFAULT_TEMPLATES, audit: await pf.auditLog(60),
-      email_configured: Boolean(env.MAILERLITE_API_KEY || (env.RESEND_API_KEY && env.EMAIL_FROM)),
-      email_provider: env.MAILERLITE_API_KEY ? 'mailerlite' : (env.RESEND_API_KEY && env.EMAIL_FROM ? 'resend' : null),
+      email_configured: Boolean(followUpHandoff(env) || (env.RESEND_API_KEY && env.EMAIL_FROM)),
+      email_provider: followUpHandoff(env) || (env.RESEND_API_KEY && env.EMAIL_FROM ? 'resend' : null),
       versions: { faith: FAITH_VERSION, terms: TERMS_VERSION, consent: CONSENT_VERSION },
     });
   }

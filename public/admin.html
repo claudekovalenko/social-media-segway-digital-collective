@@ -376,14 +376,17 @@
       const res = await fetch(API_BASE + '/api/admin/platform', { headers: credentials() || {} }).catch(() => null);
       if (!res || !res.ok) return;
       const d = await res.json();
-      // With MailerLite the follow-up emails are written there, so the templates here don't apply.
+      // With GoHighLevel or MailerLite the follow-up emails are written there, so the templates here don't apply.
       const viaMailerLite = d.email_provider === 'mailerlite';
-      document.getElementById('emailBlock').hidden = !d.email_configured || viaMailerLite;
-      document.getElementById('emailState').textContent = viaMailerLite
+      const viaGhl = d.email_provider === 'ghl';
+      document.getElementById('emailBlock').hidden = !d.email_configured || viaMailerLite || viaGhl;
+      document.getElementById('emailState').textContent = viaGhl
+        ? 'Follow-ups go through GoHighLevel. Everyone who sends a step and agrees to emails is added there as a contact, tagged "jpn-know-god", "jpn-grow-with-god" or "jpn-get-connected", plus "jpn-creator-" and the link name of the creator they came through. Build one GoHighLevel workflow per step tag (trigger: tag added) to send the emails.'
+        : viaMailerLite
         ? 'Follow-ups go through MailerLite. Everyone who sends a step and agrees to emails is added there to the group "JPN · Know God", "JPN · Grow with God" or "JPN · Get Connected". Write and schedule the emails in MailerLite\u2019s automations, one per group.'
         : d.email_configured
           ? 'Email is connected. Follow-ups and verification emails are being sent.'
-          : 'Email is not connected, so no messages are sent and nothing about follow-up email is shown to creators. To turn it on, add MAILERLITE_API_KEY (or RESEND_API_KEY and EMAIL_FROM) as repository secrets.';
+          : 'Email is not connected, so no messages are sent and nothing about follow-up email is shown to creators. To turn it on, add GHL_API_KEY and GHL_LOCATION_ID, or MAILERLITE_API_KEY, or RESEND_API_KEY and EMAIL_FROM, as repository secrets.';
       const form = document.getElementById('templates');
       form.replaceChildren();
       for (const [type, name] of Object.entries(TPL_NAMES)) {
