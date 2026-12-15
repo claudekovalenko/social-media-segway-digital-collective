@@ -685,3 +685,47 @@ body.v2 .v2-root .v2-setup-fine{margin:8px 0 0;font-size:.8rem;color:var(--ink-3
 @media (prefers-reduced-motion:reduce){
   body.v2 .v2-root .v2-setup-js .v2-setup-slide,body.v2 .v2-root .v2-setup-dots li{transition:none}
 }
+
+/* Review notes (Dec 2026): "In your bio" now passes through the creator's
+   own link-in-bio page, so it is clear our link is one more button on it,
+   not a replacement. Same stacking as the other two screens. */
+body.v2 .v2-root .v2-demo .ps-links{
+  opacity:0;transform:translateY(10px) scale(.98);pointer-events:none;align-self:stretch;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:16px 14px;border-radius:22px;
+  background:linear-gradient(170deg,#2f3a33,#1b211d);color:#f3efe6;text-align:center}
+body.v2 .v2-root .v2-demo .phone-frame[data-at="links"] .ps-bio,
+body.v2 .v2-root .v2-demo .phone-frame[data-at="tap2"] .ps-bio{opacity:0;transform:translateY(-8px) scale(.98)}
+body.v2 .v2-root .v2-demo .phone-frame[data-at="links"] .ps-links,
+body.v2 .v2-root .v2-demo .phone-frame[data-at="tap2"] .ps-links{opacity:1;transform:none}
+body.v2 .v2-root .v2-demo .pl-av{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#e9dfcf;color:#1b211d;font:600 14px var(--serif)}
+body.v2 .v2-root .v2-demo .ps-links .pl-name{margin:2px 0 0;font-size:13px;font-weight:600;color:#f3efe6}
+body.v2 .v2-root .v2-demo .ps-links .pl-handle{margin:-5px 0 4px;font-size:10.5px;color:#b9b6ab}
+body.v2 .v2-root .v2-demo .pl-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font-size:11.5px;font-weight:600;transition:transform .25s ease,box-shadow .25s ease}
+body.v2 .v2-root .v2-demo .pl-jpn{background:#f3efe6;color:#1b211d;border-color:#f3efe6}
+body.v2 .v2-root .v2-demo .pl-jpn i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#C13E1E;color:#fff;font:700 11px/1 var(--sans,inherit);font-style:normal}
+body.v2 .v2-root .v2-demo .phone-frame[data-at="tap2"] .pl-jpn{transform:scale(.96);box-shadow:0 0 0 6px rgba(231,164,142,.4)}
+/* Desktop: the links screen sits over the others instead of sharing their
+   grid row, so it never makes the phone taller or moves the tap ripple. */
+@media (min-width:641px){
+  body.v2 .v2-root .v2-demo .phone-screens{position:relative}
+  body.v2 .v2-root .v2-demo .ps-links{position:absolute;inset:0;gap:5px;padding:12px;overflow:hidden;justify-content:center}
+  body.v2 .v2-root .v2-demo .pl-av{width:32px;height:32px;font-size:11px}
+  body.v2 .v2-root .v2-demo .pl-btn{padding:6px 8px;font-size:10.5px;border-radius:10px}
+}
+@media (max-width:640px){
+  body.v2 .v2-root .v2-demo .ps-links{padding:44px 16px 18px;border-radius:0;gap:9px;justify-content:flex-start}
+  body.v2 .v2-root .v2-demo .pl-av{width:60px;height:60px;font-size:16px}
+  body.v2 .v2-root .v2-demo .ps-links .pl-name{font-size:15px}
+  body.v2 .v2-root .v2-demo .pl-btn{padding:12px;font-size:12.5px;border-radius:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  body.v2 .v2-root .v2-demo .pl-btn{transition:none}
+}
+
+/* A video thumbnail instead of a blank box, in the hero phone and the demo. */
+body.v2 .v2-root .v2-vid, body.v2 .v2-root .v2-demo .pj-vid{position:relative;overflow:hidden}
+body.v2 .v2-root .vid-thumb{position:absolute;inset:0;width:100%;height:100%;display:block}
+body.v2 .v2-root .v2-vid i{position:relative;z-index:1;width:40px;height:40px;margin:0;border:0;border-radius:50%;background:rgba(24,24,23,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+body.v2 .v2-root .v2-vid i::after{content:"";position:absolute;left:15px;top:12px;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
+body.v2 .v2-root .v2-demo .pj-play{position:relative;z-index:1}
