@@ -729,3 +729,7 @@ body.v2 .v2-root .vid-thumb{position:absolute;inset:0;width:100%;height:100%;dis
 body.v2 .v2-root .v2-vid i{position:relative;z-index:1;width:40px;height:40px;margin:0;border:0;border-radius:50%;background:rgba(24,24,23,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 body.v2 .v2-root .v2-vid i::after{content:"";position:absolute;left:15px;top:12px;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
 body.v2 .v2-root .v2-demo .pj-play{position:relative;z-index:1}
+
+/* Real video thumbnail (Craig Brown's Know God video) over the drawn one, which shows if it can't load. */
+body.v2 .v2-root .vid-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+body.v2 .v2-root .v2-demo .pl-more{min-height:30px;opacity:.5}
