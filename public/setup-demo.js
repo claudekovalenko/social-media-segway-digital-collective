@@ -1,5 +1,7 @@
-// Home page: a small click-through example of the setup steps a creator sees
-// once approved. Sample content only; nothing here is saved or sent.
+// Home page: a small click-through example of getting a link: apply, get
+// approved, make the page yours (three slides), share it. The bars at the top
+// are those four steps; each slide says which one it belongs to (data-seg).
+// Sample content only; nothing here is saved or sent.
 // Without this script the first slide shows on its own.
 (() => {
   const demo = document.getElementById('setupDemo');
@@ -19,7 +21,8 @@
       s.classList.toggle('past', n < at);
       s.setAttribute('aria-hidden', String(n !== at));
     });
-    dots.forEach((d, n) => { d.classList.toggle('on', n === at); d.classList.toggle('done', n < at); });
+    const seg = Number(slides[at].dataset.seg || at);
+    dots.forEach((d, n) => { d.classList.toggle('on', n === seg); d.classList.toggle('done', n < seg); });
     back.disabled = at === 0;
     next.textContent = at === slides.length - 1 ? 'Start over' : 'Next';
     count.textContent = (at + 1) + ' of ' + slides.length;

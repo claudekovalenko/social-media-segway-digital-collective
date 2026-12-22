@@ -649,9 +649,11 @@ body.v2 .v2-root .v2-setup{border-radius:var(--r);background:#fff;border:1px sol
 body.v2 .v2-root .v2-setup-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.92rem}
 body.v2 .v2-root .v2-setup-top span{font-size:.72rem;font-weight:600;color:var(--ink-3);border:1px dashed var(--line);border-radius:999px;padding:3px 9px}
 body.v2 .v2-root .v2-setup-dots{list-style:none;margin:12px 0 18px;padding:0;display:flex;gap:5px}
-body.v2 .v2-root .v2-setup-dots li{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}
-body.v2 .v2-root .v2-setup-dots li.on{background:var(--ink)}
-body.v2 .v2-root .v2-setup-dots li.done{background:var(--terracotta)}
+body.v2 .v2-root .v2-setup-dots li{flex:1;min-width:0;font-size:.68rem;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+body.v2 .v2-root .v2-setup-dots li::before{content:"";display:block;height:4px;margin-bottom:6px;border-radius:2px;background:var(--line);transition:background .3s}
+body.v2 .v2-root .v2-setup-dots li.on{color:var(--ink)}
+body.v2 .v2-root .v2-setup-dots li.on::before{background:var(--ink)}
+body.v2 .v2-root .v2-setup-dots li.done::before{background:var(--terracotta)}
 /* All slides share one grid cell, so the box is as tall as the tallest one
    and does not jump between steps. */
 body.v2 .v2-root .v2-setup-stage{display:grid}
@@ -734,7 +736,8 @@ body.v2 .v2-root .v2-demo .pj-play{position:relative;z-index:1}
    The bio, the link-in-bio page, the journey page, the gospel step and a
    response, one screen each, swiping sideways like pages on a phone. The
    stage is taller than the screen while it is pinned, so each stretch of
-   scroll is one scene. Without JS it shows the last scene. */
+   scroll is one scene. Without JS (and with reduced motion) it shows the
+   journey page, scene 4 of 5. */
 body.v2 .v2-root .v2-stage::before{display:none}
 body.v2 .v2-root .v2-pin{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 body.v2 .v2-root .v2-phonewrap{position:relative}
@@ -747,11 +750,12 @@ body.v2 .v2-root .v2-stage[data-scene="0"] .hs-bio,
 body.v2 .v2-root .v2-stage[data-scene="1"] .hs-links,
 body.v2 .v2-root .v2-stage[data-scene="2"] .hs-page,
 body.v2 .v2-root .v2-stage[data-scene="3"] .hs-page,
-body.v2 .v2-root .v2-stage[data-scene="4"] .hs-page{transform:none}
+body.v2 .v2-root .v2-stage[data-scene="4"] .hs-dash{transform:none}
 body.v2 .v2-root .v2-stage[data-scene="1"] .hs-bio,
 body.v2 .v2-root .v2-stage[data-scene="2"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="2"] .hs-links,
 body.v2 .v2-root .v2-stage[data-scene="3"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="3"] .hs-links,
-body.v2 .v2-root .v2-stage[data-scene="4"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="4"] .hs-links{transform:translateX(-30%);opacity:0}
+body.v2 .v2-root .v2-stage[data-scene="4"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="4"] .hs-links,
+body.v2 .v2-root .v2-stage[data-scene="4"] .hs-page{transform:translateX(-30%);opacity:0}
 
 /* the creator's Instagram profile */
 body.v2 .v2-root .hs-bio{background:#000;color:#f5f5f5;padding-top:36px}
@@ -797,8 +801,16 @@ body.v2 .v2-root .v2-stage[data-scene="2"] .v2-step.v2-open{border-color:var(--l
 body.v2 .v2-root .v2-commit{transition:background .4s ease}
 body.v2 .v2-root .v2-stage.hs-ready[data-scene="4"] .v2-commit{background:var(--terracotta)}
 body.v2 .v2-root .v2-stage.hs-ready[data-scene="4"] .v2-commit::before{content:"\2713\00a0"}
-body.v2 .v2-root .v2-stage .v2-float{transition:opacity .5s ease .25s,transform .5s ease .25s}
-body.v2 .v2-root .v2-stage:not([data-scene="4"]) .v2-float{opacity:0;transform:translateY(10px);transition-delay:0s}
+/* the creator's responses: the new one drops in at the top */
+body.v2 .v2-root .hs-dash .v2-shared{margin:0}
+body.v2 .v2-root .hd-row{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-bottom:8px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+body.v2 .v2-root .hd-row .v2-av{flex:none}
+body.v2 .v2-root .hd-who{flex:1;min-width:0}
+body.v2 .v2-root .hd-who b{display:block;font-size:.88rem}
+body.v2 .v2-root .hd-who small{display:block;font-size:.72rem;color:var(--ink-3);white-space:nowrap}
+body.v2 .v2-root .hd-row .v2-tag{display:inline-block;margin-top:5px;font-size:.64rem;padding:3px 8px;white-space:nowrap}
+body.v2 .v2-root .hd-new{border-color:var(--terracotta);box-shadow:0 10px 24px -14px rgba(193,62,30,.6);transition:opacity .45s ease .7s,transform .45s cubic-bezier(.2,.75,.2,1) .7s}
+body.v2 .v2-root .v2-stage:not([data-scene="4"]) .hd-new{opacity:0;transform:translateY(-14px)}
 
 /* the caption under the phone, and dots to jump to a scene */
 body.v2 .v2-root .hs-cap{position:relative;width:min(330px,100%);margin-top:22px;text-align:center}
@@ -806,8 +818,8 @@ body.v2 .v2-root .hs-cap-text{display:grid}
 body.v2 .v2-root .hs-cap-text p{grid-area:1/1;margin:0;font-size:.86rem;line-height:1.4;color:var(--ink-3);opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease}
 body.v2 .v2-root .hs-cap-text p b{display:block;font-size:1.05rem;color:var(--ink)}
 body.v2 .v2-root .hs-cap-text p.on{opacity:1;transform:none}
-/* without JS, the last caption (kept separate: :has() not supported would drop the rule) */
-body.v2 .v2-root .v2-stage:not(.hs-ready) .hs-cap-text:not(:has(.on)) p[data-c="4"]{opacity:1;transform:none}
+/* without JS, the journey page's caption (kept separate: :has() not supported would drop the rule) */
+body.v2 .v2-root .v2-stage:not(.hs-ready) .hs-cap-text:not(:has(.on)) p[data-c="3"]{opacity:1;transform:none}
 body.v2 .v2-root .hs-dots{display:flex;justify-content:center;gap:2px;margin-top:8px}
 body.v2 .v2-root .hs-dots[hidden]{display:none}
 body.v2 .v2-root .hs-dots button{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
@@ -816,8 +828,12 @@ body.v2 .v2-root .hs-dots button[aria-current="step"]::before{width:20px;backgro
 body.v2 .v2-root .hs-dots button:focus-visible{outline:2px solid var(--terracotta);outline-offset:-2px;border-radius:8px}
 
 /* pinned: the stage gets the scroll room, the phone stays put inside it */
-body.v2 .v2-root .v2-stage.is-pinned{display:block;height:calc(100vh - var(--pin-top,0px) + 240vh);height:calc(100svh - var(--pin-top,0px) + 240svh)}
-body.v2 .v2-root .v2-stage.is-pinned .v2-pin{padding-top:14px;position:sticky;top:var(--pin-top,0px);height:calc(100vh - var(--pin-top,0px));height:calc(100svh - var(--pin-top,0px))}
+/* The pinned block is just the phone and caption, held in the middle of the
+   screen; the stage adds the scroll room for the five scenes after it. */
+body.v2 .v2-root .v2-stage.is-pinned{display:block;height:calc(var(--pin-h,600px) + 160vh);height:calc(var(--pin-h,600px) + 160svh)}
+/* Centred with svh, so a phone toolbar showing or hiding never pushes the
+   caption off the screen; the script reads this offset back. */
+body.v2 .v2-root .v2-stage.is-pinned .v2-pin{position:sticky;top:var(--pin-top,0px);top:calc(var(--pin-top,0px) + max(0px, (100svh - var(--pin-top,0px) - var(--pin-h,0px)) / 2))}
 /* wide screens: the words stay beside the phone the whole way, centred;
    on a short screen where they are taller than it, their bottom lines up
    with the screen's and the top tucks under the menu bar */
@@ -848,6 +864,20 @@ body.v2 .v2-root .v2-hero.v2-hero-pinned .v2-wrap>div:first-child{position:stick
 }
 @media (prefers-reduced-motion:reduce){
   body.v2 .v2-root .hs, body.v2 .v2-root .hs-more, body.v2 .v2-root .hs-cap-text p,
-  body.v2 .v2-root .v2-stage .v2-float, body.v2 .v2-root .hs-dots button::before{transition:none}
+  body.v2 .v2-root .hd-new, body.v2 .v2-root .hs-dots button::before{transition:none}
   body.v2 .v2-root .v2-stage.hs-ready .hb-link, body.v2 .v2-root .v2-stage.hs-ready .hl-jpn{animation:none}
+}
+
+/* The example's fields stack with a little space between them. */
+body.v2 .v2-root .v2-setup-field+.v2-setup-field{margin-top:8px}
+
+/* The hero's buttons again after the walk-through: only where it is one
+   column (on wide screens the ones beside the phone stay in view). */
+body.v2 .v2-root .v2-after-cta{display:none}
+@media (max-width:860px){
+  body.v2 .v2-root .v2-hero .v2-after-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;order:3;margin-top:22px}
+}
+@media (max-width:640px){
+  body.v2 .v2-root .v2-hero .v2-after-cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.6rem),1fr));gap:8px;width:100%}
+  body.v2 .v2-root .v2-hero .v2-wrap>.v2-stage{margin-top:22px}
 }

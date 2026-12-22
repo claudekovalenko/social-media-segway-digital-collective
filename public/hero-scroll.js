@@ -1,13 +1,16 @@
 // The hero phone steps through five scenes: the creator's bio, their
-// link-in-bio page, the journey page, the gospel step, and a response.
+// link-in-bio page, the journey page, the gospel step, and the creator's
+// responses with a new one arriving.
 //
 // Scrolling drives it, the way the NPL SoCal home page pins its globe: the
 // stage is taller than the screen, the phone stays pinned while you scroll
 // through it, and each stretch of scroll is one scene (scrolling back up runs
-// it backwards). The pin is only used when the phone and its caption fit on
-// the screen; otherwise, and with reduced motion, it doesn't pin:
+// it backwards). The pinned block is only as tall as the phone and its
+// caption, centred in the screen, so there is no empty band before or after
+// it. The pin is only used when they fit on the screen; otherwise, and with
+// reduced motion, it doesn't pin:
 //   - not enough room: it plays on its own while it is on screen;
-//   - reduced motion: it shows the last scene and stays still.
+//   - reduced motion: it shows the journey page and stays still.
 // The dots under the caption jump to a scene either way.
 (function () {
   var stage = document.getElementById('heroStage');
@@ -21,9 +24,17 @@
   var dots = dotsBox ? dotsBox.querySelectorAll('button') : [];
   var N = caps.length;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  var scene = -1, pinned = false, navH = 0, timer = null, onScreen = false, paused = false;
+  var REST = 3; // the journey page, for reduced motion (and without JS)
+  var scene = -1, pinned = false, navH = 0, pinOff = 0, timer = null, onScreen = false, paused = false;
 
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+  // The screen height with a phone's toolbars showing (100svh), so a phone
+  // that loads with them hidden still sizes the pinned block to fit when they
+  // come back. Elsewhere it is just the window height.
+  var probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe);
+  function smallViewport() { return Math.min(window.innerHeight, probe.getBoundingClientRect().height || window.innerHeight); }
 
   function show(n) {
     n = Math.max(0, Math.min(N - 1, n));
@@ -39,10 +50,12 @@
   }
 
   // Where the stage is in its scroll run, from 0 (pin starts) to 1 (pin ends).
+  function run() { return stage.getBoundingClientRect().height - pin.getBoundingClientRect().height; }
+  // Where the pinned block sticks, as the CSS has it right now.
+  function stickTop() { var t = parseFloat(getComputedStyle(pin).top); return isNaN(t) ? pinOff : t; }
   function progress() {
-    var r = stage.getBoundingClientRect();
-    var run = r.height - (window.innerHeight - navH);
-    return run > 0 ? clamp((navH - r.top) / run) : 0;
+    var r = run();
+    return r > 0 ? clamp((stickTop() - stage.getBoundingClientRect().top) / r) : 0;
   }
   function fromScroll() {
     if (pinned) show(Math.min(N - 1, Math.floor(progress() * N)));
@@ -62,7 +75,7 @@
     // Measure with the pin off, so the sizes are the content's own.
     stage.classList.remove('is-pinned');
     if (hero) hero.classList.remove('v2-hero-pinned');
-    var room = window.innerHeight - navH;
+    var room = smallViewport() - navH;
     // Shorter screens (a laptop, a phone with its toolbars showing) get a
     // slightly smaller phone, so it still fits with its caption and can pin.
     var wrap = pin.querySelector('.v2-phonewrap');
@@ -74,7 +87,12 @@
     }
     var grid = hero && hero.querySelector('.v2-wrap');
     var twoCol = !!(left && grid && getComputedStyle(grid).gridTemplateColumns.split(' ').length > 1);
-    var fits = pin.getBoundingClientRect().height + 14 <= room;
+    var pinH = pin.getBoundingClientRect().height;
+    var fits = pinH + 14 <= room;
+    // The CSS centres the pinned block under the nav (in svh, which a phone
+    // toolbar doesn't change); this is the fallback for where it will sit.
+    pinOff = navH + Math.max(0, (room - pinH) / 2);
+    stage.style.setProperty('--pin-h', pinH + 'px');
     if (hero && left) hero.style.setProperty('--hero-left-h', left.getBoundingClientRect().height + 'px');
     // Pinning needs overflow:clip on the hero (hidden would stop it), so a
     // browser without it plays the scenes on its own instead.
@@ -85,7 +103,7 @@
     if (hero) {
       hero.classList.toggle('v2-hero-pinned', pinned && twoCol);
     }
-    if (reduce.matches) { stop(); show(N - 1); }
+    if (reduce.matches) { stop(); show(REST); }
     else if (pinned) { stop(); fromScroll(); }
     else play();
   }
@@ -96,9 +114,7 @@
       d.addEventListener('click', function () {
         if (pinned) {
           // Scroll to the middle of that scene's stretch.
-          var r = stage.getBoundingClientRect();
-          var run = r.height - (window.innerHeight - navH);
-          var top = window.scrollY + r.top - navH + run * (i + 0.5) / N;
+          var top = window.scrollY + stage.getBoundingClientRect().top - stickTop() + run() * (i + 0.5) / N;
           window.scrollTo({ top: top, behavior: reduce.matches ? 'auto' : 'smooth' });
         } else {
           show(i);
