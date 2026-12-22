@@ -881,3 +881,26 @@ body.v2 .v2-root .v2-after-cta{display:none}
   body.v2 .v2-root .v2-hero .v2-after-cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.6rem),1fr));gap:8px;width:100%}
   body.v2 .v2-root .v2-hero .v2-wrap>.v2-stage{margin-top:22px}
 }
+
+/* The four steps, compact: number, name and one short line. */
+body.v2 .v2-root .v2-getsteps-sm{margin:20px 0 24px;gap:0}
+body.v2 .v2-root .v2-getsteps-sm::before{left:14px;top:18px;bottom:18px}
+body.v2 .v2-root .v2-getsteps-sm li{gap:12px;padding:6px 0}
+body.v2 .v2-root .v2-getsteps-sm i{width:30px;height:30px;font-size:.85rem}
+body.v2 .v2-root .v2-getsteps-sm div{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+body.v2 .v2-root .v2-getsteps-sm b{font-size:.98rem}
+body.v2 .v2-root .v2-getsteps-sm span{font-size:.88rem}
+
+/* What's on the journey page: a short list right after the walk-through. */
+body.v2 .v2-root .v2-pagesteps{padding-bottom:0}
+body.v2 .v2-root .v2-pagesteps .v2-getsteps-sm{margin-bottom:0}
+body.v2 .v2-root .v2-pagesteps+.v2-get{padding-top:56px}
+
+/* A nudge to scroll: a small pill on the bottom of the phone (so it adds no
+   height), only while scrolling drives the phone and it is on its first scene. */
+body.v2 .v2-root .hs-hint{position:absolute;left:50%;bottom:26px;z-index:3;margin:0;padding:7px 14px;border-radius:999px;background:rgba(24,24,23,.82);color:#fff;font-size:.78rem;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-50%);transition:opacity .4s}
+body.v2 .v2-root .v2-stage.is-pinned[data-scene="0"] .hs-hint{opacity:1}
+body.v2 .v2-root .hs-hint span{display:inline-block;animation:hs-nudge 1.6s ease-in-out infinite}
+@keyframes hs-nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){body.v2 .v2-root .hs-hint span{animation:none}}
+body.v2 .v2-root .v2-stage:not(.is-pinned) .hs-hint span{animation:none}
