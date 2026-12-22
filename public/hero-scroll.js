@@ -5,7 +5,9 @@
 // Scrolling drives it, the way the NPL SoCal home page pins its globe: the
 // stage is taller than the screen, the phone stays pinned while you scroll
 // through it, and each stretch of scroll is one scene (scrolling back up runs
-// it backwards). The pinned block is only as tall as the phone and its
+// it backwards). While pinned the screens follow the scroll itself, like
+// Reels: each screen holds for a stretch, then slides up as you scroll and
+// stops where you stop. The pinned block is only as tall as the phone and its
 // caption, centred in the screen, so there is no empty band before or after
 // it. The pin is only used when they fit on the screen; otherwise, and with
 // reduced motion, it doesn't pin:
@@ -43,11 +45,14 @@
   function show(n) {
     n = Math.max(0, Math.min(N - 1, n));
     if (n === scene) return;
-    // Only the screen leaving and the one arriving animate; any in between
-    // (a jump, or the loop back to the start) moves out of sight instantly.
-    var from = SCREEN[scene], to = SCREEN[n];
-    for (var k = 0; k < screens.length; k++) {
-      screens[k].style.transition = (k === from || k === to) ? '' : 'none';
+    // Playing on its own: only the screen leaving and the one arriving
+    // animate; any in between (a jump, or the loop back to the start) moves
+    // out of sight instantly. (Pinned, scrub() places the screens.)
+    if (!pinned) {
+      var from = SCREEN[scene], to = SCREEN[n];
+      for (var k = 0; k < screens.length; k++) {
+        screens[k].style.transition = (k === from || k === to) ? '' : 'none';
+      }
     }
     scene = n;
     stage.setAttribute('data-scene', String(n));
@@ -67,19 +72,62 @@
     var r = run();
     return r > 0 ? clamp((stickTop() - stage.getBoundingClientRect().top) / r) : 0;
   }
-  // While scrolling, move one scene at a time and let each one land before
-  // the next, so a hard flick still shows every screen instead of skipping.
-  var stepTimer = null, STEP_MS = 520; // just over the .5s slide in home.css
-  function target() { return Math.min(N - 1, Math.floor(progress() * N)); }
-  function fromScroll(jump) {
-    if (!pinned) return;
-    if (jump) { clearTimeout(stepTimer); stepTimer = null; show(target()); return; }
-    if (stepTimer) return; // the last step is still landing
-    var t = target();
-    if (t === scene) return;
-    show(scene + (t > scene ? 1 : -1));
-    stepTimer = setTimeout(function () { stepTimer = null; fromScroll(); }, STEP_MS);
+  // Pinned: the scroll position is a place along the scenes, 0 (bio) to 4
+  // (responses). Around each scene it holds still; between two it slides,
+  // eased, so the screen moves with the finger and stops where it stops.
+  var HOLD = 0.15; // the share of each gap spent holding, at each end
+  var PAD = 0.35;  // extra hold on the first and last screens, in gaps
+  function ease(x) { return x * x * (3 - 2 * x); }
+  function stops() { return N - 1 + 2 * PAD; }
+  function place() {
+    var t = Math.max(0, Math.min(N - 1, progress() * stops() - PAD));
+    var i = Math.min(N - 2, Math.floor(t)), f = t - i;
+    return i + ease(clamp((f - HOLD) / (1 - 2 * HOLD)));
   }
+  // The scroll position at which scene i sits still (the middle of its hold).
+  function holdAt(i) {
+    return window.scrollY + stage.getBoundingClientRect().top - stickTop() + run() * (i + PAD) / stops();
+  }
+  var hint = stage.querySelector('.hs-hint');
+  // The scenes each screen is on screen for: bio, links, journey page (closed
+  // and open), responses.
+  var SPAN = [[0, 0], [1, 1], [2, 3], [4, 4]];
+  function scrub() {
+    var pos = place();
+    for (var k = 0; k < screens.length; k++) {
+      var a = SPAN[k][0], b = SPAN[k][1];
+      var off = pos < a ? Math.min(1, a - pos) : pos > b ? -Math.min(1, pos - b) : 0;
+      screens[k].style.transition = 'none';
+      screens[k].style.transform = 'translateY(' + (off * 100).toFixed(2) + '%)';
+    }
+    // The Scroll pill fades as soon as the bio starts to move.
+    if (hint) hint.style.opacity = String(clamp(1 - pos * 4));
+    show(Math.round(pos));
+  }
+  // Like Reels, a scroll that stops between two screens finishes the move to
+  // the next screen in the direction it was going (never back against it, so
+  // small wheel notches or arrow presses always make progress). Never while a
+  // finger is still on the screen.
+  var idle = null, touching = false, lastY = window.scrollY, dir = 1;
+  function settleSoon() {
+    clearTimeout(idle);
+    idle = setTimeout(function () {
+      if (!pinned || touching) return;
+      var p = progress();
+      if (p <= 0 || p >= 1) return;
+      var pos = place(), near = dir > 0 ? Math.ceil(pos - 0.02) : Math.floor(pos + 0.02);
+      if (Math.abs(pos - near) < 0.02) return;
+      window.scrollTo({ top: holdAt(near), behavior: 'smooth' });
+    }, 160);
+  }
+  window.addEventListener('touchstart', function () { touching = true; clearTimeout(idle); }, { passive: true });
+  window.addEventListener('touchend', function (e) { touching = e.touches.length > 0; if (!touching) settleSoon(); }, { passive: true });
+  window.addEventListener('touchcancel', function (e) { touching = e.touches.length > 0; }, { passive: true });
+  function unscrub() {
+    for (var k = 0; k < screens.length; k++) { screens[k].style.transform = ''; screens[k].style.transition = 'none'; }
+    if (hint) hint.style.opacity = '';
+  }
+  function fromScroll() { if (pinned) scrub(); }
 
   // Playing on its own, for when it can't pin.
   function stop() { clearTimeout(timer); timer = null; }
@@ -119,12 +167,13 @@
     var clipOK = !window.CSS || !CSS.supports || CSS.supports('overflow', 'clip');
     pinned = !reduce.matches && fits && clipOK;
     if (!pinned && wrap) wrap.style.zoom = '';
+    if (!pinned) unscrub();
     stage.classList.toggle('is-pinned', pinned);
     if (hero) {
       hero.classList.toggle('v2-hero-pinned', pinned && twoCol);
     }
     if (reduce.matches) { stop(); show(REST); }
-    else if (pinned) { stop(); fromScroll(true); }
+    else if (pinned) { stop(); fromScroll(); settleSoon(); }
     else play();
   }
 
@@ -133,9 +182,8 @@
     Array.prototype.forEach.call(dots, function (d, i) {
       d.addEventListener('click', function () {
         if (pinned) {
-          // Scroll to the middle of that scene's stretch.
-          var top = window.scrollY + stage.getBoundingClientRect().top - stickTop() + run() * (i + 0.5) / N;
-          window.scrollTo({ top: top, behavior: reduce.matches ? 'auto' : 'smooth' });
+          // Scroll to where that scene sits still.
+          window.scrollTo({ top: holdAt(i), behavior: reduce.matches ? 'auto' : 'smooth' });
         } else {
           show(i);
           play();
@@ -161,7 +209,11 @@
 
   var queued = false;
   window.addEventListener('scroll', function () {
-    if (!pinned || queued) return;
+    var y = window.scrollY;
+    if (y !== lastY) { dir = y > lastY ? 1 : -1; lastY = y; }
+    if (!pinned) return;
+    settleSoon();
+    if (queued) return;
     queued = true;
     requestAnimationFrame(function () { queued = false; fromScroll(); });
   }, { passive: true });
