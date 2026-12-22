@@ -738,7 +738,6 @@ body.v2 .v2-root .v2-demo .pj-play{position:relative;z-index:1}
 body.v2 .v2-root .v2-stage::before{display:none}
 body.v2 .v2-root .v2-pin{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 body.v2 .v2-root .v2-phonewrap{position:relative}
-body.v2 .v2-root .v2-phonewrap::before{content:"";position:absolute;inset:-3% -16%;border-radius:40px;background:radial-gradient(120% 90% at 30% 20%,#efd9c9 0%,var(--ivory-2) 55%,transparent 75%)}
 body.v2 .v2-root .v2-ex{position:absolute;top:-10px;right:18px;z-index:3;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ivory);background:var(--terracotta);border-radius:999px;padding:3px 9px}
 body.v2 .v2-root .v2-screen{position:relative;overflow:hidden;height:576px;min-height:0;padding:0}
 body.v2 .v2-root .hs{position:absolute;inset:0;padding:26px 18px 22px;transition:transform .6s cubic-bezier(.2,.75,.2,1),opacity .6s ease}
@@ -790,6 +789,7 @@ body.v2 .v2-root .v2-stage.hs-ready[data-scene="1"] .hl-jpn{animation:hs-tap 1.4
 body.v2 .v2-root .v2-step.v2-open{row-gap:0;transition:border-color .4s ease,box-shadow .4s ease}
 body.v2 .v2-root .hs-more{flex-basis:100%;display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s cubic-bezier(.2,.75,.2,1),opacity .4s ease}
 body.v2 .v2-root .hs-more>div{min-height:0;overflow:hidden}
+body.v2 .v2-root .hs-more .v2-commit{margin-top:10px}
 body.v2 .v2-root .v2-stage[data-scene="0"] .hs-more, body.v2 .v2-root .v2-stage[data-scene="1"] .hs-more,
 body.v2 .v2-root .v2-stage[data-scene="2"] .hs-more{grid-template-rows:0fr;opacity:0}
 body.v2 .v2-root .v2-stage[data-scene="0"] .v2-step.v2-open, body.v2 .v2-root .v2-stage[data-scene="1"] .v2-step.v2-open,
@@ -801,10 +801,10 @@ body.v2 .v2-root .v2-stage .v2-float{transition:opacity .5s ease .25s,transform 
 body.v2 .v2-root .v2-stage:not([data-scene="4"]) .v2-float{opacity:0;transform:translateY(10px);transition-delay:0s}
 
 /* the caption under the phone, and dots to jump to a scene */
-body.v2 .v2-root .hs-cap{position:relative;width:min(330px,100%);margin-top:26px;text-align:center}
+body.v2 .v2-root .hs-cap{position:relative;width:min(330px,100%);margin-top:22px;text-align:center}
 body.v2 .v2-root .hs-cap-text{display:grid}
 body.v2 .v2-root .hs-cap-text p{grid-area:1/1;margin:0;font-size:.86rem;line-height:1.4;color:var(--ink-3);opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease}
-body.v2 .v2-root .hs-cap-text p b{display:block;font-size:1.02rem;color:var(--ink);margin-bottom:2px}
+body.v2 .v2-root .hs-cap-text p b{display:block;font-size:1.05rem;color:var(--ink)}
 body.v2 .v2-root .hs-cap-text p.on{opacity:1;transform:none}
 /* without JS, the last caption (kept separate: :has() not supported would drop the rule) */
 body.v2 .v2-root .v2-stage:not(.hs-ready) .hs-cap-text:not(:has(.on)) p[data-c="4"]{opacity:1;transform:none}
@@ -828,7 +828,9 @@ body.v2 .v2-root .v2-hero.v2-hero-pinned .v2-wrap>div:first-child{position:stick
 @media (max-width:640px){
   /* hidden would stop the phone from pinning; clip trims the same overflow */
   body.v2 .v2-root .v2-hero{overflow:clip}
-  body.v2 .v2-root .v2-phonewrap::before{inset:-3% -10%;border-radius:32px;background:radial-gradient(120% 90% at 30% 20%,#efe4cf 0%,var(--ivory-2) 55%,transparent 75%)}
+  /* the phone already shows the link and the steps; the stats card would repeat it */
+  body.v2 .v2-root .v2-hero .v2-glass{display:none}
+  body.v2 .v2-root .v2-hero{padding-bottom:12px}
   body.v2 .v2-root .v2-screen{height:519px}
   body.v2 .v2-root .hs{padding:22px 14px 18px}
   body.v2 .v2-root .hs-bio{padding-top:32px}
