@@ -27,6 +27,10 @@
   var REST = 3; // the journey page, for reduced motion (and without JS)
   var scene = -1, pinned = false, navH = 0, pinOff = 0, timer = null, onScreen = false, paused = false;
 
+  // Which screen each scene shows: bio, links, journey page (twice: closed,
+  // then the video open), responses.
+  var screens = stage.querySelectorAll('.hs');
+  var SCREEN = [0, 1, 2, 2, 3];
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   // The screen height with a phone's toolbars showing (100svh), so a phone
   // that loads with them hidden still sizes the pinned block to fit when they
@@ -39,6 +43,12 @@
   function show(n) {
     n = Math.max(0, Math.min(N - 1, n));
     if (n === scene) return;
+    // Only the screen leaving and the one arriving animate; any in between
+    // (a jump, or the loop back to the start) moves out of sight instantly.
+    var from = SCREEN[scene], to = SCREEN[n];
+    for (var k = 0; k < screens.length; k++) {
+      screens[k].style.transition = (k === from || k === to) ? '' : 'none';
+    }
     scene = n;
     stage.setAttribute('data-scene', String(n));
     for (var i = 0; i < N; i++) {
@@ -57,8 +67,18 @@
     var r = run();
     return r > 0 ? clamp((stickTop() - stage.getBoundingClientRect().top) / r) : 0;
   }
-  function fromScroll() {
-    if (pinned) show(Math.min(N - 1, Math.floor(progress() * N)));
+  // While scrolling, move one scene at a time and let each one land before
+  // the next, so a hard flick still shows every screen instead of skipping.
+  var stepTimer = null, STEP_MS = 520; // just over the .5s slide in home.css
+  function target() { return Math.min(N - 1, Math.floor(progress() * N)); }
+  function fromScroll(jump) {
+    if (!pinned) return;
+    if (jump) { clearTimeout(stepTimer); stepTimer = null; show(target()); return; }
+    if (stepTimer) return; // the last step is still landing
+    var t = target();
+    if (t === scene) return;
+    show(scene + (t > scene ? 1 : -1));
+    stepTimer = setTimeout(function () { stepTimer = null; fromScroll(); }, STEP_MS);
   }
 
   // Playing on its own, for when it can't pin.
@@ -104,7 +124,7 @@
       hero.classList.toggle('v2-hero-pinned', pinned && twoCol);
     }
     if (reduce.matches) { stop(); show(REST); }
-    else if (pinned) { stop(); fromScroll(); }
+    else if (pinned) { stop(); fromScroll(true); }
     else play();
   }
 

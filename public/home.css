@@ -743,9 +743,10 @@ body.v2 .v2-root .v2-pin{position:relative;display:flex;flex-direction:column;al
 body.v2 .v2-root .v2-phonewrap{position:relative}
 body.v2 .v2-root .v2-ex{position:absolute;top:-10px;right:18px;z-index:3;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ivory);background:var(--terracotta);border-radius:999px;padding:3px 9px}
 body.v2 .v2-root .v2-screen{position:relative;overflow:hidden;height:576px;min-height:0;padding:0}
-body.v2 .v2-root .hs{position:absolute;inset:0;padding:26px 18px 22px;transition:transform .6s cubic-bezier(.2,.75,.2,1),opacity .6s ease}
-/* where each screen sits: on screen, waiting to the right, or swiped away */
-body.v2 .v2-root .v2-stage .hs{transform:translateX(100%)}
+body.v2 .v2-root .hs{position:absolute;inset:0;padding:26px 18px 22px;transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .5s ease}
+/* where each screen sits, like scrolling Reels: on screen, waiting below, or
+   swiped up and away */
+body.v2 .v2-root .v2-stage .hs{transform:translateY(100%)}
 body.v2 .v2-root .v2-stage[data-scene="0"] .hs-bio,
 body.v2 .v2-root .v2-stage[data-scene="1"] .hs-links,
 body.v2 .v2-root .v2-stage[data-scene="2"] .hs-page,
@@ -755,7 +756,7 @@ body.v2 .v2-root .v2-stage[data-scene="1"] .hs-bio,
 body.v2 .v2-root .v2-stage[data-scene="2"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="2"] .hs-links,
 body.v2 .v2-root .v2-stage[data-scene="3"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="3"] .hs-links,
 body.v2 .v2-root .v2-stage[data-scene="4"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="4"] .hs-links,
-body.v2 .v2-root .v2-stage[data-scene="4"] .hs-page{transform:translateX(-30%);opacity:0}
+body.v2 .v2-root .v2-stage[data-scene="4"] .hs-page{transform:translateY(-100%)}
 
 /* the creator's Instagram profile */
 body.v2 .v2-root .hs-bio{background:#000;color:#f5f5f5;padding-top:36px}
@@ -830,7 +831,7 @@ body.v2 .v2-root .hs-dots button:focus-visible{outline:2px solid var(--terracott
 /* pinned: the stage gets the scroll room, the phone stays put inside it */
 /* The pinned block is just the phone and caption, held in the middle of the
    screen; the stage adds the scroll room for the five scenes after it. */
-body.v2 .v2-root .v2-stage.is-pinned{display:block;height:calc(var(--pin-h,600px) + 160vh);height:calc(var(--pin-h,600px) + 160svh)}
+body.v2 .v2-root .v2-stage.is-pinned{display:block;height:calc(var(--pin-h,600px) + 240vh);height:calc(var(--pin-h,600px) + 240svh)}
 /* Centred with svh, so a phone toolbar showing or hiding never pushes the
    caption off the screen; the script reads this offset back. */
 body.v2 .v2-root .v2-stage.is-pinned .v2-pin{position:sticky;top:var(--pin-top,0px);top:calc(var(--pin-top,0px) + max(0px, (100svh - var(--pin-top,0px) - var(--pin-h,0px)) / 2))}
