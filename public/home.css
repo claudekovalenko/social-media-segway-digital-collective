@@ -729,3 +729,123 @@ body.v2 .v2-root .vid-thumb{position:absolute;inset:0;width:100%;height:100%;dis
 body.v2 .v2-root .v2-vid i{position:relative;z-index:1;width:40px;height:40px;margin:0;border:0;border-radius:50%;background:rgba(24,24,23,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 body.v2 .v2-root .v2-vid i::after{content:"";position:absolute;left:15px;top:12px;border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent}
 body.v2 .v2-root .v2-demo .pj-play{position:relative;z-index:1}
+
+/* ---- Hero phone: five scenes, driven by scroll (hero-scroll.js) ---------
+   The bio, the link-in-bio page, the journey page, the gospel step and a
+   response, one screen each, swiping sideways like pages on a phone. The
+   stage is taller than the screen while it is pinned, so each stretch of
+   scroll is one scene. Without JS it shows the last scene. */
+body.v2 .v2-root .v2-stage::before{display:none}
+body.v2 .v2-root .v2-pin{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+body.v2 .v2-root .v2-phonewrap{position:relative}
+body.v2 .v2-root .v2-phonewrap::before{content:"";position:absolute;inset:-3% -16%;border-radius:40px;background:radial-gradient(120% 90% at 30% 20%,#efd9c9 0%,var(--ivory-2) 55%,transparent 75%)}
+body.v2 .v2-root .v2-ex{position:absolute;top:-10px;right:18px;z-index:3;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ivory);background:var(--terracotta);border-radius:999px;padding:3px 9px}
+body.v2 .v2-root .v2-screen{position:relative;overflow:hidden;height:576px;min-height:0;padding:0}
+body.v2 .v2-root .hs{position:absolute;inset:0;padding:26px 18px 22px;transition:transform .6s cubic-bezier(.2,.75,.2,1),opacity .6s ease}
+/* where each screen sits: on screen, waiting to the right, or swiped away */
+body.v2 .v2-root .v2-stage .hs{transform:translateX(100%)}
+body.v2 .v2-root .v2-stage[data-scene="0"] .hs-bio,
+body.v2 .v2-root .v2-stage[data-scene="1"] .hs-links,
+body.v2 .v2-root .v2-stage[data-scene="2"] .hs-page,
+body.v2 .v2-root .v2-stage[data-scene="3"] .hs-page,
+body.v2 .v2-root .v2-stage[data-scene="4"] .hs-page{transform:none}
+body.v2 .v2-root .v2-stage[data-scene="1"] .hs-bio,
+body.v2 .v2-root .v2-stage[data-scene="2"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="2"] .hs-links,
+body.v2 .v2-root .v2-stage[data-scene="3"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="3"] .hs-links,
+body.v2 .v2-root .v2-stage[data-scene="4"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="4"] .hs-links{transform:translateX(-30%);opacity:0}
+
+/* the creator's Instagram profile */
+body.v2 .v2-root .hs-bio{background:#000;color:#f5f5f5;padding-top:36px}
+body.v2 .v2-root .hb-top{display:flex;align-items:center;gap:14px}
+body.v2 .v2-root .hb-av{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#262626;font:600 15px var(--serif);box-shadow:0 0 0 2px #000,0 0 0 4px #C13E1E}
+body.v2 .v2-root .hb-stats{flex:1;display:flex}
+body.v2 .v2-root .hb-stats span{flex:1;display:grid;justify-items:center;font-size:11px;color:#bdbdbd}
+body.v2 .v2-root .hb-stats b{font-size:15px;color:#f5f5f5}
+body.v2 .v2-root .hb-name{margin:14px 0 0;font-size:14px;font-weight:600;color:#f5f5f5}
+body.v2 .v2-root .hb-bio{margin:2px 0 0;font-size:12px;line-height:1.45;color:#d0d0d0}
+body.v2 .v2-root .hb-link{display:inline-flex;align-items:center;gap:5px;margin:9px 0 0;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:600;color:#ffd9cf;background:rgba(193,62,30,.22);border:1px solid rgba(193,62,30,.6)}
+body.v2 .v2-root .hb-actions{display:flex;gap:6px;margin-top:12px}
+body.v2 .v2-root .hb-actions span{flex:1;text-align:center;padding:8px;border-radius:8px;background:#262626;font-size:12px;font-weight:600}
+body.v2 .v2-root .hb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin:18px -18px 0}
+body.v2 .v2-root .hb-grid i{aspect-ratio:1;background:linear-gradient(160deg,#4a4f43,#1f221c)}
+body.v2 .v2-root .hb-grid i:nth-child(3n+1){background:linear-gradient(160deg,#5b3a2e,#2a1d18)}
+body.v2 .v2-root .hb-grid i:nth-child(3n+2){background:linear-gradient(160deg,#6e5a36,#2d2619)}
+body.v2 .v2-root .hb-grid i:nth-child(2n){filter:brightness(1.15)}
+
+/* their link-in-bio page, with our link as one more button */
+body.v2 .v2-root .hs-links{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:48px;background:linear-gradient(170deg,#2f3a33,#1b211d);color:#f3efe6;text-align:center}
+body.v2 .v2-root .hl-av{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#e9dfcf;color:#1b211d;font:600 17px var(--serif)}
+body.v2 .v2-root .hs-links .hl-name{margin:4px 0 0;font-size:16px;font-weight:600;color:#f3efe6}
+body.v2 .v2-root .hs-links .hl-handle{margin:-6px 0 8px;font-size:11.5px;color:#b9b6ab}
+body.v2 .v2-root .hl-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:13px 12px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font-size:13px;font-weight:600}
+body.v2 .v2-root .hl-jpn{background:#f3efe6;color:#1b211d;border-color:#f3efe6}
+body.v2 .v2-root .hl-jpn i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#C13E1E;color:#fff;font:700 12px/1 var(--sans);font-style:normal}
+
+/* the tap: a ring that pulses on what gets tapped next */
+@keyframes hs-tap{0%,100%{box-shadow:0 0 0 0 rgba(231,164,142,0)}50%{box-shadow:0 0 0 6px rgba(231,164,142,.45)}}
+body.v2 .v2-root .v2-stage.hs-ready[data-scene="0"] .hb-link,
+body.v2 .v2-root .v2-stage.hs-ready[data-scene="1"] .hl-jpn{animation:hs-tap 1.4s ease-in-out .5s infinite}
+
+/* the journey page: Know God opens in scene 4, the response in scene 5 */
+body.v2 .v2-root .v2-step.v2-open{row-gap:0;transition:border-color .4s ease,box-shadow .4s ease}
+body.v2 .v2-root .hs-more{flex-basis:100%;display:grid;grid-template-rows:1fr;transition:grid-template-rows .5s cubic-bezier(.2,.75,.2,1),opacity .4s ease}
+body.v2 .v2-root .hs-more>div{min-height:0;overflow:hidden}
+body.v2 .v2-root .v2-stage[data-scene="0"] .hs-more, body.v2 .v2-root .v2-stage[data-scene="1"] .hs-more,
+body.v2 .v2-root .v2-stage[data-scene="2"] .hs-more{grid-template-rows:0fr;opacity:0}
+body.v2 .v2-root .v2-stage[data-scene="0"] .v2-step.v2-open, body.v2 .v2-root .v2-stage[data-scene="1"] .v2-step.v2-open,
+body.v2 .v2-root .v2-stage[data-scene="2"] .v2-step.v2-open{border-color:var(--line);box-shadow:none}
+body.v2 .v2-root .v2-commit{transition:background .4s ease}
+body.v2 .v2-root .v2-stage.hs-ready[data-scene="4"] .v2-commit{background:var(--terracotta)}
+body.v2 .v2-root .v2-stage.hs-ready[data-scene="4"] .v2-commit::before{content:"\2713\00a0"}
+body.v2 .v2-root .v2-stage .v2-float{transition:opacity .5s ease .25s,transform .5s ease .25s}
+body.v2 .v2-root .v2-stage:not([data-scene="4"]) .v2-float{opacity:0;transform:translateY(10px);transition-delay:0s}
+
+/* the caption under the phone, and dots to jump to a scene */
+body.v2 .v2-root .hs-cap{position:relative;width:min(330px,100%);margin-top:26px;text-align:center}
+body.v2 .v2-root .hs-cap-text{display:grid}
+body.v2 .v2-root .hs-cap-text p{grid-area:1/1;margin:0;font-size:.86rem;line-height:1.4;color:var(--ink-3);opacity:0;transform:translateY(6px);transition:opacity .4s ease,transform .4s ease}
+body.v2 .v2-root .hs-cap-text p b{display:block;font-size:1.02rem;color:var(--ink);margin-bottom:2px}
+body.v2 .v2-root .hs-cap-text p.on{opacity:1;transform:none}
+/* without JS, the last caption (kept separate: :has() not supported would drop the rule) */
+body.v2 .v2-root .v2-stage:not(.hs-ready) .hs-cap-text:not(:has(.on)) p[data-c="4"]{opacity:1;transform:none}
+body.v2 .v2-root .hs-dots{display:flex;justify-content:center;gap:2px;margin-top:8px}
+body.v2 .v2-root .hs-dots[hidden]{display:none}
+body.v2 .v2-root .hs-dots button{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;background:none;cursor:pointer}
+body.v2 .v2-root .hs-dots button::before{content:"";width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .3s ease,background .3s ease}
+body.v2 .v2-root .hs-dots button[aria-current="step"]::before{width:20px;background:var(--terracotta)}
+body.v2 .v2-root .hs-dots button:focus-visible{outline:2px solid var(--terracotta);outline-offset:-2px;border-radius:8px}
+
+/* pinned: the stage gets the scroll room, the phone stays put inside it */
+body.v2 .v2-root .v2-stage.is-pinned{display:block;height:calc(100vh - var(--pin-top,0px) + 240vh);height:calc(100svh - var(--pin-top,0px) + 240svh)}
+body.v2 .v2-root .v2-stage.is-pinned .v2-pin{padding-top:14px;position:sticky;top:var(--pin-top,0px);height:calc(100vh - var(--pin-top,0px));height:calc(100svh - var(--pin-top,0px))}
+/* wide screens: the words stay beside the phone the whole way, centred;
+   on a short screen where they are taller than it, their bottom lines up
+   with the screen's and the top tucks under the menu bar */
+body.v2 .v2-root .v2-hero.v2-hero-pinned{padding:44px 0 0}
+body.v2 .v2-root .v2-hero.v2-hero-pinned .v2-wrap{align-items:start}
+body.v2 .v2-root .v2-hero.v2-hero-pinned .v2-wrap>div:first-child{position:sticky;top:calc(var(--pin-top,0px) + min((100svh - var(--pin-top,0px) - var(--hero-left-h,0px)) / 2, 100svh - var(--pin-top,0px) - var(--hero-left-h,0px)))}
+
+@media (max-width:640px){
+  /* hidden would stop the phone from pinning; clip trims the same overflow */
+  body.v2 .v2-root .v2-hero{overflow:clip}
+  body.v2 .v2-root .v2-phonewrap::before{inset:-3% -10%;border-radius:32px;background:radial-gradient(120% 90% at 30% 20%,#efe4cf 0%,var(--ivory-2) 55%,transparent 75%)}
+  body.v2 .v2-root .v2-screen{height:519px}
+  body.v2 .v2-root .hs{padding:22px 14px 18px}
+  body.v2 .v2-root .hs-bio{padding-top:32px}
+  body.v2 .v2-root .hb-av{width:52px;height:52px;font-size:14px}
+  body.v2 .v2-root .hb-stats b{font-size:14px}
+  body.v2 .v2-root .hb-stats span{font-size:10.5px}
+  body.v2 .v2-root .hb-grid{margin:16px -14px 0}
+  body.v2 .v2-root .hs-links{padding-top:42px;gap:9px}
+  body.v2 .v2-root .hl-btn{padding:12px 10px;font-size:12.5px}
+  body.v2 .v2-root .hs-cap{margin-top:20px}
+  body.v2 .v2-root .v2-stage.is-pinned .v2-float{bottom:34px}
+}
+@media (max-width:340px){
+  body.v2 .v2-root .v2-screen{height:507px}
+}
+@media (prefers-reduced-motion:reduce){
+  body.v2 .v2-root .hs, body.v2 .v2-root .hs-more, body.v2 .v2-root .hs-cap-text p,
+  body.v2 .v2-root .v2-stage .v2-float, body.v2 .v2-root .hs-dots button::before{transition:none}
+  body.v2 .v2-root .v2-stage.hs-ready .hb-link, body.v2 .v2-root .v2-stage.hs-ready .hl-jpn{animation:none}
+}

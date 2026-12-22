@@ -47,17 +47,62 @@
     </div>
     </div>
   </div>
-  <div class="v2-stage">
-    <div class="v2-phone"><div class="v2-screen">
+  <!-- The hero phone walks through what a follower does, one screen per
+       scene: the creator's bio, their link-in-bio page, the journey page,
+       the gospel step, and the response. Scrolling drives it (hero-scroll.js);
+       without JS it shows the last scene, as before. -->
+  <div class="v2-stage" id="heroStage" data-scene="4">
+    <div class="v2-pin">
+    <div class="v2-phonewrap">
+    <div class="v2-phone" role="img" aria-label="Example: a creator's Instagram bio, their link-in-bio page with the Jesus People Network link as one more button, the journey page it opens, the gospel video, and a response">
+      <span class="v2-ex" aria-hidden="true">Example</span>
+      <div class="v2-screen" aria-hidden="true">
+      <div class="hs hs-bio">
+        <div class="hb-top"><span class="hb-av">JD</span><div class="hb-stats"><span><b>214</b>posts</span><span><b>18.2k</b>followers</span><span><b>903</b>following</span></div></div>
+        <p class="hb-name">Jordan Daniels</p>
+        <p class="hb-bio">Husband &middot; Dad &middot; Follower of Jesus<br>John 3:30</p>
+        <p class="hb-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> jordandaniels.com/links</p>
+        <div class="hb-actions"><span>Follow</span><span>Message</span></div>
+        <div class="hb-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="hs hs-links">
+        <span class="hl-av">JD</span>
+        <p class="hl-name">Jordan Daniels</p>
+        <p class="hl-handle">@jordandaniels</p>
+        <span class="hl-btn">Latest podcast episode</span>
+        <span class="hl-btn">Shop the merch</span>
+        <span class="hl-btn hl-jpn"><i>+</i>Take your next step</span>
+        <span class="hl-btn">Book me to speak</span>
+      </div>
+      <div class="hs hs-page">
       <p class="v2-shared">Shared with you by Jordan</p>
       <h3>Take your <em>next step</em></h3>
       <div class="v2-step v2-open"><span class="v2-ic v2-c-t">1</span><div><b>Know God</b><span>Hear the gospel</span></div>
-        <div class="v2-vid"><svg class="vid-thumb" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="vtA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a3f"/><stop offset=".55" stop-color="#c8643a"/><stop offset="1" stop-color="#f2b56b"/></linearGradient></defs><rect width="160" height="90" fill="url(#vtA)"/><circle cx="104" cy="58" r="16" fill="#ffd9a0" opacity=".9"/><path d="M0 70 Q40 56 80 66 T160 62 V90 H0Z" fill="#5a2f2a"/><path d="M0 80 Q50 68 100 78 T160 76 V90 H0Z" fill="#2c1a1c"/><path d="M52 47v19M46 53h12" stroke="#2c1a1c" stroke-width="2.4" stroke-linecap="round"/></svg><i></i></div><div class="v2-commit">I made a commitment</div></div>
+        <div class="hs-more"><div><div class="v2-vid"><svg class="vid-thumb" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="vtA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a3f"/><stop offset=".55" stop-color="#c8643a"/><stop offset="1" stop-color="#f2b56b"/></linearGradient></defs><rect width="160" height="90" fill="url(#vtA)"/><circle cx="104" cy="58" r="16" fill="#ffd9a0" opacity=".9"/><path d="M0 70 Q40 56 80 66 T160 62 V90 H0Z" fill="#5a2f2a"/><path d="M0 80 Q50 68 100 78 T160 76 V90 H0Z" fill="#2c1a1c"/><path d="M52 47v19M46 53h12" stroke="#2c1a1c" stroke-width="2.4" stroke-linecap="round"/></svg><i></i></div><div class="v2-commit">I made a commitment</div></div></div></div>
       <div class="v2-step"><span class="v2-ic v2-c-g">2</span><div><b>Grow with God</b><span>Start a course</span></div></div>
       <div class="v2-step"><span class="v2-ic v2-c-s">3</span><div><b>Get Connected</b><span>Coming soon</span></div></div>
-    </div></div>
+      </div>
+      </div>
+    </div>
     <div class="v2-float"><span class="v2-dot"></span><div><b>Maria professed Christ</b>Phoenix · just now</div></div>
+    </div>
+    <div class="hs-cap">
+      <div class="hs-cap-text">
+        <p data-c="0"><b>Your bio stays the same</b>Followers tap the link that&rsquo;s already there.</p>
+        <p data-c="1"><b>Your link sits with the rest</b>One more button next to everything else you share.</p>
+        <p data-c="2"><b>Your page opens</b>Three next steps, with your name on it.</p>
+        <p data-c="3"><b>They hear the gospel</b>Your video, or the network&rsquo;s.</p>
+        <p data-c="4"><b>You see who responded</b>Each response shows up on your dashboard.</p>
+      </div>
+      <div class="hs-dots" hidden><button type="button" aria-label="Show scene 1: the bio"></button><button type="button" aria-label="Show scene 2: the link-in-bio page"></button><button type="button" aria-label="Show scene 3: the journey page"></button><button type="button" aria-label="Show scene 4: the gospel video"></button><button type="button" aria-label="Show scene 5: a response"></button></div>
+    </div>
+    </div>
   </div>
+  <script>// With JS the walk-through starts at the bio; set it now, not when the
+    // deferred script arrives, so a slow load doesn't swipe back visibly.
+    (function(){var s=document.getElementById('heroStage');if(s&&!matchMedia('(prefers-reduced-motion: reduce)').matches){s.setAttribute('data-scene','0');var c=s.querySelector('.hs-cap-text p');if(c)c.className='on';
+    // If the script never arrives, go back to the journey page rather than stay on the bio.
+    setTimeout(function(){if(!s.classList.contains('hs-ready')){s.setAttribute('data-scene','4');if(c)c.className='';}},8000);}})();</script>
 </div></header>
 
 <section id="steps"><div class="v2-wrap">
@@ -73,73 +118,6 @@
   </div>
 </div></section>
 
-<section id="bio" class="v2-bio"><div class="v2-wrap v2-split">
-  <div>
-    <p class="v2-kicker">Where it lives</p>
-    <h2>In your <em>bio</em></h2>
-    <p class="v2-sub">Keep the link-in-bio you already use. Your link goes in as one more button. Watch what happens when someone taps it.</p>
-  </div>
-  <div class="v2-demo">
-<div class="phone-frame" id="phoneDemo" role="img" aria-label="A phone showing a creator profile, then their usual link-in-bio page with the Jesus People Network link as one more button, then the journey page that opens from it">
-      <span class="phone-tag">Example</span>
-      <div class="phone-screens">
-      <div class="pscreen ps-bio">
-      <div class="bio-sample">
-        <div class="bs-top">
-          <span class="bs-avatar" aria-hidden="true">JD</span>
-          <div class="bs-stats">
-            <span><b>214</b>posts</span>
-            <span><b>18.2k</b>followers</span>
-            <span><b>903</b>following</span>
-          </div>
-        </div>
-        <p class="bs-name">Jordan Daniels</p>
-        <p class="bs-bio">Husband &middot; Dad &middot; Follower of Jesus<br>John 3:30</p>
-        <p class="bs-link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>jordandaniels.com/links</p>
-        <div class="bs-actions"><span>Follow</span><span>Message</span></div>
-      </div>
-      <div class="bs-grid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-
-      <div class="pscreen ps-links" aria-hidden="true">
-        <span class="pl-av">JD</span>
-        <p class="pl-name">Jordan Daniels</p>
-        <p class="pl-handle">@jordandaniels</p>
-        <span class="pl-btn">Latest podcast episode</span>
-        <span class="pl-btn">Shop the merch</span>
-        <span class="pl-btn pl-jpn"><i aria-hidden="true">+</i>Take your next step</span>
-        <span class="pl-btn">Book me to speak</span>
-      </div>
-
-      <div class="pscreen ps-journey" aria-hidden="true">
-        <p class="pj-h">Take your <em>next step</em></p>
-        <p class="pj-sub">Shared with you by Jordan</p>
-        <div class="pj-card pj-1">
-          <span class="pj-ring"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M4 5.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-          <b>Know God</b><i class="pj-chev" aria-hidden="true"></i>
-        </div>
-        <div class="pj-body">
-          <div class="pj-inner">
-            <div class="pj-vid"><svg class="vid-thumb" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="vtB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a3f"/><stop offset=".55" stop-color="#c8643a"/><stop offset="1" stop-color="#f2b56b"/></linearGradient></defs><rect width="160" height="90" fill="url(#vtB)"/><circle cx="104" cy="58" r="16" fill="#ffd9a0" opacity=".9"/><path d="M0 70 Q40 56 80 66 T160 62 V90 H0Z" fill="#5a2f2a"/><path d="M0 80 Q50 68 100 78 T160 76 V90 H0Z" fill="#2c1a1c"/><path d="M52 47v19M46 53h12" stroke="#2c1a1c" stroke-width="2.4" stroke-linecap="round"/></svg><span class="pj-play" aria-hidden="true"></span></div>
-            <div class="pj-btn">I made a commitment</div>
-          </div>
-        </div>
-        <div class="pj-card pj-2">
-          <span class="pj-ring"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 14V7M8 7C8 4.8 6.2 3 4 3c0 2.2 1.8 4 4 4Zm0 0c0-2.2 1.8-4 4-4 0 2.2-1.8 4-4 4Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <b>Grow with God</b><i class="pj-chev" aria-hidden="true"></i>
-        </div>
-        <div class="pj-card pj-3">
-          <span class="pj-ring"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="6" r="2.3" stroke="currentColor" stroke-width="1.6"/><path d="M2 13c0-2.2 1.8-3.6 4-3.6S10 10.8 10 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-          <b>Get Connected</b><i class="pj-chev" aria-hidden="true"></i>
-        </div>
-        <div class="pj-back"><span class="pj-back-av">JD</span><span>Back to Jordan<small>on Instagram</small></span></div>
-      </div>
-      </div>
-      <span class="tap-dot" aria-hidden="true"></span>
-      </div>
-      <p class="phone-caption" id="phoneCaption">The link in their bio, as usual</p>
-  </div>
-</div></section>
 <section id="how" class="v2-get"><div class="v2-wrap v2-split">
   <div>
     <p class="v2-kicker">For you</p>
@@ -254,6 +232,7 @@
     }</script>
   <script src="menu.js" defer></script>
   <script src="setup-demo.js" defer></script>
+  <script src="hero-scroll.js" defer></script>
   <script src="reveal.js" defer></script>
   <script>
     // Questions open and close smoothly: the answer's height eases between
@@ -287,53 +266,6 @@
     })();
   </script>
 
-  <script>
-    // The phone walks through what a visitor actually does: sees the bio,
-    // taps the link, lands on the journey page, opens a step. It runs only
-    // while it is on screen, stops while someone is reading it, and a tap
-    // moves it on by hand. With reduced motion it just shows the page.
-    (function () {
-      var phone = document.getElementById('phoneDemo');
-      var caption = document.getElementById('phoneCaption');
-      if (!phone) return;
-      var SCENES = [
-        { at: 'bio', hold: 2000, say: 'The link in their bio, as usual' },
-        { at: 'tap', hold: 700, say: 'Someone taps it' },
-        { at: 'links', hold: 2200, say: 'Their links, plus yours' },
-        { at: 'tap2', hold: 700, say: 'They tap your link' },
-        { at: 'journey', hold: 1700, say: 'Your page opens' },
-        { at: 'open', hold: 3000, say: 'They take a step' }
-      ];
-      var i = 0, timer = null, paused = false;
-      function show(n) {
-        i = ((n % SCENES.length) + SCENES.length) % SCENES.length;
-        phone.setAttribute('data-at', SCENES[i].at);
-        if (caption) caption.textContent = SCENES[i].say;
-      }
-      function queue() {
-        clearTimeout(timer);
-        if (paused) return;
-        timer = setTimeout(function () { show(i + 1); queue(); }, SCENES[i].hold);
-      }
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        show(SCENES.length - 1);
-        return;
-      }
-      show(0);
-      // Only animate while it can be seen, so it is never running off screen.
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            paused = !e.isIntersecting;
-            if (e.isIntersecting) queue(); else clearTimeout(timer);
-          });
-        }, { threshold: 0.35 }).observe(phone);
-      } else { queue(); }
-      phone.addEventListener('click', function () { paused = false; show(i + 1); queue(); });
-      phone.addEventListener('mouseenter', function () { paused = true; clearTimeout(timer); });
-      phone.addEventListener('mouseleave', function () { paused = false; queue(); });
-    })();
-  </script>
   <script>
     // Endorsements strip: names slide by slowly; hover or touch pauses it.
     (async () => {

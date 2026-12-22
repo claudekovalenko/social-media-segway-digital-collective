@@ -137,19 +137,23 @@ async function run(base) {
       const r = await page.request.get(base + '/' + h.replace(/^\.?\//, ''));
       expect(r.ok(), `link ${h} → ${r.status()}`);
     }
-    expect(await visible(page.locator('#phoneDemo')), 'phone demo missing');
-    expect((await page.locator('#phoneDemo .pj-btn').first().textContent()).trim() === 'I made a commitment', 'demo button label changed');
+    expect(await visible(page.locator('#heroStage .v2-phone')), 'hero phone missing');
+    expect((await page.locator('#heroStage .hs-page .v2-commit').first().textContent()).trim() === 'I made a commitment', 'hero button label changed');
   });
 
-  await check('home phone demo plays through its scenes', async (page) => {
+  await check('home hero phone steps through its scenes', async (page) => {
     await go(page, '/index.html');
-    await page.locator('#phoneDemo').scrollIntoViewIfNeeded();
+    const stage = page.locator('#heroStage');
+    await stage.scrollIntoViewIfNeeded();
+    const pinned = await stage.evaluate((s) => s.classList.contains('is-pinned'));
     const seen = new Set();
     for (let i = 0; i < 24 && seen.size < 3; i++) {
-      seen.add(await page.locator('#phoneDemo').getAttribute('data-at'));
-      await page.waitForTimeout(500);
+      seen.add(await stage.getAttribute('data-scene'));
+      // Pinned, scrolling moves it on; otherwise it plays on its own.
+      if (pinned) await page.mouse.wheel(0, 260);
+      await page.waitForTimeout(pinned ? 250 : 500);
     }
-    expect(seen.size >= 3, `demo stuck on ${[...seen].join(', ')}`);
+    expect(seen.size >= 3, `hero stuck on ${[...seen].join(', ')}`);
   });
 
   await check('creator page: steps open one at a time and show a video and button', async (page) => {
