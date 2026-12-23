@@ -67,7 +67,12 @@
   // Where the stage is in its scroll run, from 0 (pin starts) to 1 (pin ends).
   function run() { return stage.getBoundingClientRect().height - pin.getBoundingClientRect().height; }
   // Where the pinned block sticks, as the CSS has it right now.
-  function stickTop() { var t = parseFloat(getComputedStyle(pin).top); return isNaN(t) ? pinOff : t; }
+  // Read once per layout or resize, not on every scroll frame.
+  var stickCache = null;
+  function stickTop() {
+    if (stickCache === null) { var t = parseFloat(getComputedStyle(pin).top); stickCache = isNaN(t) ? pinOff : t; }
+    return stickCache;
+  }
   function progress() {
     var r = run();
     return r > 0 ? clamp((stickTop() - stage.getBoundingClientRect().top) / r) : 0;
@@ -92,8 +97,30 @@
   // The scenes each screen is on screen for: bio, links, journey page (closed
   // and open), responses.
   var SPAN = [[0, 0], [1, 1], [2, 3], [4, 4]];
-  function scrub() {
-    var pos = place();
+  // The phone eases toward where the scroll says it should be, a little
+  // each frame, so uneven scroll events (a phone's touch scrolling, a mouse
+  // wheel's steps) still give a smooth slide.
+  var shown = null, looping = false, lastFrame = 0;
+  function scrub(jump) {
+    var want = place();
+    if (jump || shown === null) shown = want;
+    else {
+      // The same glide speed at any frame rate (0.28 of the way per 60Hz frame).
+      var now = performance.now(), dt = lastFrame ? Math.min(100, now - lastFrame) : 16.7;
+      shown += (want - shown) * (1 - Math.pow(0.72, dt / 16.7));
+      if (Math.abs(want - shown) < 0.002) shown = want;
+    }
+    lastFrame = shown === want ? 0 : performance.now();
+    render(shown);
+    if (shown !== want) tick();
+  }
+  // One easing step per frame, however many scroll events arrive.
+  function tick() {
+    if (looping) return;
+    looping = true;
+    requestAnimationFrame(function () { looping = false; if (pinned) scrub(); });
+  }
+  function render(pos) {
     for (var k = 0; k < screens.length; k++) {
       var a = SPAN[k][0], b = SPAN[k][1];
       var off = pos < a ? Math.min(1, a - pos) : pos > b ? -Math.min(1, pos - b) : 0;
@@ -126,8 +153,9 @@
   function unscrub() {
     for (var k = 0; k < screens.length; k++) { screens[k].style.transform = ''; screens[k].style.transition = 'none'; }
     if (hint) hint.style.opacity = '';
+    shown = null;
   }
-  function fromScroll() { if (pinned) scrub(); }
+  function fromScroll(jump) { if (pinned) scrub(jump); }
 
   // Playing on its own, for when it can't pin.
   function stop() { clearTimeout(timer); timer = null; }
@@ -141,6 +169,7 @@
     navH = nav ? nav.getBoundingClientRect().height : 0;
     document.documentElement.style.setProperty('--pin-top', navH + 'px');
     // Measure with the pin off, so the sizes are the content's own.
+    stickCache = null;
     stage.classList.remove('is-pinned');
     if (hero) hero.classList.remove('v2-hero-pinned');
     var room = smallViewport() - navH;
@@ -149,17 +178,19 @@
     var wrap = pin.querySelector('.v2-phonewrap');
     if (wrap) {
       wrap.style.zoom = '';
-      var spare = room - (pin.getBoundingClientRect().height - wrap.getBoundingClientRect().height) - 30;
+      var spare = room - (pin.getBoundingClientRect().height - wrap.getBoundingClientRect().height) - 32;
       var z = Math.min(1, spare / wrap.getBoundingClientRect().height);
       if (z < 1 && z >= 0.68 && !reduce.matches) wrap.style.zoom = String(Math.floor(z * 100) / 100);
     }
     var grid = hero && hero.querySelector('.v2-wrap');
     var twoCol = !!(left && grid && getComputedStyle(grid).gridTemplateColumns.split(' ').length > 1);
     var pinH = pin.getBoundingClientRect().height;
-    var fits = pinH + 14 <= room;
+    // Room for at least 16px above and below it, so it never sits tight
+    // under the nav.
+    var fits = pinH + 32 <= room;
     // The CSS centres the pinned block under the nav (in svh, which a phone
     // toolbar doesn't change); this is the fallback for where it will sit.
-    pinOff = navH + Math.max(0, (room - pinH) / 2);
+    pinOff = navH + Math.max(16, (room - pinH) / 2);
     stage.style.setProperty('--pin-h', pinH + 'px');
     if (hero && left) hero.style.setProperty('--hero-left-h', left.getBoundingClientRect().height + 'px');
     // Pinning needs overflow:clip on the hero (hidden would stop it), so a
@@ -173,7 +204,7 @@
       hero.classList.toggle('v2-hero-pinned', pinned && twoCol);
     }
     if (reduce.matches) { stop(); show(REST); }
-    else if (pinned) { stop(); fromScroll(); settleSoon(); }
+    else if (pinned) { stop(); stickCache = null; fromScroll(true); settleSoon(); }
     else play();
   }
 
@@ -207,15 +238,12 @@
   pin.addEventListener('focusin', function () { paused = true; stop(); });
   pin.addEventListener('focusout', function () { paused = false; play(); });
 
-  var queued = false;
   window.addEventListener('scroll', function () {
     var y = window.scrollY;
     if (y !== lastY) { dir = y > lastY ? 1 : -1; lastY = y; }
     if (!pinned) return;
     settleSoon();
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(function () { queued = false; fromScroll(); });
+    tick();
   }, { passive: true });
   // A phone's toolbar grows and shrinks the window as you scroll; that is no
   // reason to redo the layout (and jump the page). On touch screens only a
@@ -223,6 +251,7 @@
   var resizeTimer = null, lastW = window.innerWidth, lastH = window.innerHeight;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
+    stickCache = null; // a phone toolbar changes where the block sticks
     resizeTimer = setTimeout(function () {
       var touch = matchMedia('(pointer: coarse)').matches;
       if (window.innerWidth === lastW && (window.innerHeight === lastH || (touch && Math.abs(window.innerHeight - lastH) < 160))) return;

@@ -743,7 +743,7 @@ body.v2 .v2-root .v2-pin{position:relative;display:flex;flex-direction:column;al
 body.v2 .v2-root .v2-phonewrap{position:relative}
 body.v2 .v2-root .v2-ex{position:absolute;top:-10px;right:18px;z-index:3;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ivory);background:var(--terracotta);border-radius:999px;padding:3px 9px}
 body.v2 .v2-root .v2-screen{position:relative;overflow:hidden;height:576px;min-height:0;padding:0}
-body.v2 .v2-root .hs{position:absolute;inset:0;padding:26px 18px 22px;transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .5s ease}
+body.v2 .v2-root .hs{position:absolute;inset:0;will-change:transform;padding:26px 18px 22px;transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .5s ease}
 /* where each screen sits, like scrolling Reels: on screen, waiting below, or
    swiped up and away */
 body.v2 .v2-root .v2-stage .hs{transform:translateY(100%)}
@@ -834,7 +834,7 @@ body.v2 .v2-root .hs-dots button:focus-visible{outline:2px solid var(--terracott
 body.v2 .v2-root .v2-stage.is-pinned{display:block;height:calc(var(--pin-h,600px) + 240vh);height:calc(var(--pin-h,600px) + 240svh)}
 /* Centred with svh, so a phone toolbar showing or hiding never pushes the
    caption off the screen; the script reads this offset back. */
-body.v2 .v2-root .v2-stage.is-pinned .v2-pin{position:sticky;top:var(--pin-top,0px);top:calc(var(--pin-top,0px) + max(0px, (100svh - var(--pin-top,0px) - var(--pin-h,0px)) / 2))}
+body.v2 .v2-root .v2-stage.is-pinned .v2-pin{position:sticky;top:var(--pin-top,0px);top:calc(var(--pin-top,0px) + max(16px, (100svh - var(--pin-top,0px) - var(--pin-h,0px)) / 2))}
 /* wide screens: the words stay beside the phone the whole way, centred;
    on a short screen where they are taller than it, their bottom lines up
    with the screen's and the top tucks under the menu bar */
@@ -894,7 +894,6 @@ body.v2 .v2-root .v2-getsteps-sm span{font-size:.88rem}
 
 /* What's on the journey page: a short list right after the walk-through. */
 body.v2 .v2-root .v2-pagesteps{padding-bottom:0}
-body.v2 .v2-root .v2-pagesteps .v2-getsteps-sm{margin-bottom:0}
 body.v2 .v2-root .v2-pagesteps+.v2-get{padding-top:56px}
 
 /* A nudge to scroll: a small pill on the bottom of the phone (so it adds no
@@ -905,3 +904,25 @@ body.v2 .v2-root .hs-hint span{display:inline-block;animation:hs-nudge 1.6s ease
 @keyframes hs-nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){body.v2 .v2-root .hs-hint span{animation:none}}
 body.v2 .v2-root .v2-stage:not(.is-pinned) .hs-hint span{animation:none}
+
+/* The three steps for followers: square cards across. On phones they sit in
+   a row you can swipe sideways, the next one peeking in. */
+body.v2 .v2-root .v2-cubes{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:780px}
+body.v2 .v2-root .v2-cubes li{position:relative;aspect-ratio:1;display:flex;flex-direction:column;padding:22px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:0 18px 36px -26px rgba(24,24,23,.35)}
+body.v2 .v2-root .v2-cubes i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font:700 1rem var(--sans);font-style:normal}
+body.v2 .v2-root .v2-cubes b{margin-top:auto;font-size:1.15rem}
+body.v2 .v2-root .v2-cubes span{margin-top:4px;min-height:2.8em;font-size:.9rem;line-height:1.4;color:var(--ink-3)}
+body.v2 .v2-root .v2-cubes small{position:absolute;top:22px;right:18px;padding:2px 8px;border-radius:999px;background:#f3efe6;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+@media (max-width:860px){
+  body.v2 .v2-root .v2-cubes li{padding:18px}
+  body.v2 .v2-root .v2-cubes b{font-size:1.02rem}
+  body.v2 .v2-root .v2-cubes span{font-size:.84rem}
+}
+@media (max-width:640px){
+  body.v2 .v2-root .v2-cubes{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-20px;padding:4px 20px 14px;scroll-padding-inline:20px}
+  body.v2 .v2-root .v2-cubes::-webkit-scrollbar{display:none}
+  body.v2 .v2-root .v2-cubes li{flex:0 0 min(62%,230px);scroll-snap-align:start}
+  body.v2 .v2-root .v2-cubes small{top:16px;right:12px;font-size:.6rem}
+}
+body.v2 .v2-root .v2-cubes:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:20px}
+@media (max-width:640px){body.v2 .v2-root .v2-cubes:focus-visible{outline-offset:-2px}}
