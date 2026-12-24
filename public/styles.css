@@ -3836,3 +3836,46 @@ body.ig.wide .hero h1::after{display:none}
   body.landing.ig .auth-hero .error{background:#FBF8F2;color:#A3321A;border-radius:14px;padding:12px 14px;margin-top:18px;text-align:left}
   body.landing.ig .auth-hero .hero-sub{color:rgba(245,240,231,.78);font-size:1.1rem}
 }
+
+/* ---- First-time setup (setup.js): one thing per screen, swiped up like Reels,
+   progress bars across the top like Stories. */
+html.su-open, html.su-open body { overflow: hidden; }
+.su { position: fixed; inset: 0; z-index: 200; background: #F5F0E7; color: #181817; font-family: var(--font); }
+.su[hidden] { display: none; }
+.su-bars { position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top, 0px)); left: 16px; right: 84px; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.su-bars li { flex: 1; height: 3px; border-radius: 2px; background: rgba(24,24,23,.14); overflow: hidden; }
+.su-bars li i { display: block; height: 100%; width: 0; background: #181817; transition: width .45s cubic-bezier(.32,.72,0,1); }
+.su-bars li.done i, .su-bars li.on i { width: 100%; }
+.su-bars li.done i { background: #C13E1E; }
+.su-close { position: absolute; z-index: 2; top: max(4px, calc(env(safe-area-inset-top, 0px) - 8px)); right: 10px; min-height: 40px; padding: 0 14px; border: 0; background: none; color: #6b6962; font: 600 .9rem var(--font); cursor: pointer; }
+.su-feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.su-feed::-webkit-scrollbar { display: none; }
+.su-screen { min-height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; place-items: center; padding: 56px 20px max(28px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+.su-card { width: 100%; max-width: 420px; }
+.su-k { margin: 0 0 8px; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #C13E1E; }
+.su h2 { margin: 0; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.05; letter-spacing: -.02em; }
+.su h2 em { font-family: var(--display, Georgia, serif); font-style: italic; color: #C13E1E; }
+.su-p { margin: 10px 0 22px; font-size: 1rem; line-height: 1.45; color: #3a3935; }
+.su-link, .su-opt, .su-field { display: block; margin-bottom: 10px; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1.5px solid #DCD3C3; }
+.su-link b, .su-opt b { display: block; font-size: 1rem; overflow-wrap: anywhere; }
+.su-link small, .su-opt small, .su-field small { display: block; margin-top: 2px; font-size: .78rem; color: #6b6962; }
+.su-field small { margin: 0 0 6px; }
+.su .su-field input, .su .su-own input { width: 100%; box-sizing: border-box; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0; background: none; font: 500 1rem var(--font); color: #181817; outline: none; }
+.su-field:focus-within, .su-own:focus-within { border-color: #181817; }
+.su-opt { position: relative; display: flex; gap: 12px; align-items: center; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.su-opt input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #181817; }
+.su-opt.on { border-color: #181817; box-shadow: 0 10px 22px -16px rgba(24,24,23,.5); }
+.su-own { margin: -2px 0 10px; padding: 12px 16px; border-radius: 14px; background: #fff; border: 1.5px solid #DCD3C3; }
+.su-own[hidden] { display: none; }
+.su-own .vid-thumb { margin-top: 10px; }
+.su-nav, .su-actions { display: flex; gap: 10px; margin-top: 22px; }
+.su-actions { flex-direction: column; }
+.su-btn { flex: 1; min-height: 50px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #DCD3C3; background: #fff; color: #181817; font: 600 1rem var(--font); cursor: pointer; }
+.su-main { flex: 2; background: #181817; border-color: #181817; color: #F5F0E7; }
+.su-main:hover { background: #C13E1E; border-color: #C13E1E; color: #fff; }
+.su-status { min-height: 1.2em; margin: 10px 0 0; font-size: .88rem; color: #C13E1E; overflow-wrap: anywhere; }
+.su :focus-visible { outline: 2px solid #C13E1E; outline-offset: 2px; }
+.su:focus, .su input[type="text"]:focus-visible, .su input[type="url"]:focus-visible { outline: none; }
+.su-link b, .su-opt b, .su-field input, .su-own input { color: #181817; }
+@media (prefers-reduced-motion: reduce) { .su-bars li i { transition: none; } }
+.pp-setup-again { margin-top: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .84rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

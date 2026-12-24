@@ -43,6 +43,7 @@
           <a class="pp-btn" id="previewLink" href="#" target="_blank">Preview</a>
         </div>
         <p class="pp-hint">Put it in your bio, your stories and under your videos. Everyone who responds shows up below.</p>
+        <button type="button" class="pp-setup-again" id="setupAgain" hidden>Walk through setting up your page</button>
       </section>
       <h3 class="section pp-clicks-title">Your three steps</h3>
       <p class="pp-lede">Who opened each step, watched, clicked through and left their details. Open a step to see the people.</p>
@@ -204,6 +205,7 @@
   <script type="module">
     import { attachVideoPreview, groupPeople, needsFollowUp, comingUp, personSaver, mountPeople, mountQueue, personRow } from './crm.js';
     import { mountInsights } from './insights.js';
+    import { mountSetup } from './setup.js';
 
     const API_BASE = location.hostname.endsWith('github.io')
       ? 'https://faith-journey-funnel.faith-journey-funnel.workers.dev'
@@ -309,6 +311,7 @@
       }
       const q = new URLSearchParams(location.search);
       if (q.get('welcome')) document.getElementById('welcome').hidden = false;
+      startSetup(data, pageUrl, q.get('welcome'));
       // Email is off until a provider is connected. Until then the site says
       // nothing about it rather than promising a message it cannot send.
       // With MailerLite the emails are written there, not per creator here.
@@ -318,6 +321,53 @@
 
       renderPeople(data);
       if (insights) insights.repaint();
+    }
+
+    // ---- first-time setup ---------------------------------------------------
+    // Opens by itself the first time (nothing set yet and not finished on
+    // this device), or when they arrive from the welcome link; the button
+    // under the link opens it again any time.
+    let setup = null;
+    // What the server holds for the setup's fields: from the load, then from
+    // each successful save here or in "Your page".
+    const savedNow = {};
+    function startSetup(data, pageUrl, welcome) {
+      if (setup) return;
+      for (const f of ['handle', 'avatar_url', 'know_god_video_url', 'grow_course_url', 'gather_url']) savedNow[f] = data.creator[f] || '';
+      const doneKey = 'jpn_setup_done:' + data.link;
+      setup = mountSetup({
+        creator: data.creator, pageUrl,
+        current: () => ({ ...savedNow }),
+        save: async (fields) => {
+          const res = await fetch(API_BASE + '/api/creator/links', {
+            method: 'POST',
+            headers: { ...(credentials() || {}), 'Content-Type': 'application/json' },
+            body: JSON.stringify(fields),
+          });
+          const out = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(out.error || 'Could not save that.');
+          Object.assign(savedNow, fields);
+        },
+        onDone: (changed) => {
+          try { localStorage.setItem(doneKey, '1'); } catch {}
+          // Keep the full "Your page" form in step with what was just saved
+          // (only the fields that were saved; nothing when nothing changed).
+          const form = document.getElementById('links');
+          for (const [k, v] of Object.entries(changed)) {
+            const input = form.elements[k];
+            if (input && input.value !== v) { input.value = v; input.dispatchEvent(new Event('change')); }
+          }
+        },
+      });
+      const again = document.getElementById('setupAgain');
+      again.hidden = false;
+      again.addEventListener('click', () => setup.open());
+      let finished = false;
+      try { finished = localStorage.getItem(doneKey) === '1'; } catch {}
+      const nothingSet = setup.FIELDS.every((f) => !data.creator[f]);
+      if (welcome || (nothingSet && !finished)) setup.open();
+      // Don't reopen on every refresh from the welcome link.
+      if (welcome) { const u = new URL(location.href); u.searchParams.delete('welcome'); history.replaceState(null, '', u); }
     }
 
     // ---- sharing: the link is how people arrive -----------------------------
@@ -408,6 +458,11 @@
         const out = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(out.error || 'Could not save those links.');
         said.textContent = 'Saved';
+        for (const k of Object.keys(savedNow)) {
+          if (!f.elements[k]) continue;
+          const v = f.elements[k].value.trim();
+          savedNow[k] = k === 'handle' ? v.replace(/^@/, '') : v;
+        }
       } catch (err) {
         said.textContent = err.message;
       }
