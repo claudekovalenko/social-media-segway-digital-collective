@@ -887,3 +887,17 @@ body.v2 .v2-root .v2-stage[data-scene="1"] .hs-links,
 body.v2 .v2-root .v2-stage[data-scene="2"] .hs-page,
 body.v2 .v2-root .v2-stage[data-scene="3"] .hs-page,
 body.v2 .v2-root .v2-stage[data-scene="4"] .hs-dash{box-shadow:-20px 0 30px -22px rgba(0,0,0,.4)}
+
+/* "One link. Three steps." smaller: compact cards instead of big squares. */
+body.v2 .v2-root .v2-cubes{gap:12px;max-width:660px;margin-top:20px}
+body.v2 .v2-root .v2-cubes li{aspect-ratio:auto;padding:16px;border-radius:16px}
+body.v2 .v2-root .v2-cubes i{width:32px;height:32px;border-radius:10px;font-size:.9rem}
+body.v2 .v2-root .v2-cubes b{margin-top:14px;font-size:1rem}
+body.v2 .v2-root .v2-cubes span{min-height:0;font-size:.84rem;line-height:1.4}
+body.v2 .v2-root .v2-cubes small{top:16px;right:14px}
+body.v2 .v2-root .v2-cubes:focus-visible{border-radius:16px}
+@media (max-width:640px){
+  body.v2 .v2-root .v2-cubes li{flex-basis:min(48%,190px);padding:14px}
+  body.v2 .v2-root .v2-cubes small{top:14px;right:10px}
+}
+@media (max-width:360px){body.v2 .v2-root .v2-cubes li{flex-basis:62%}}

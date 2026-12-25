@@ -1,6 +1,7 @@
 // The first-time setup a creator sees once they're approved: one thing per
-// screen, full screen, swiped up like Reels (or Next / Back), with
-// progress bars across the top like Stories. It asks only for the essentials
+// screen, full screen, with progress bars across the top like Stories. A
+// swipe does exactly what Next or Back does: the next screen slides in from
+// the right like tapping into a page (the same move as the home page phone). It asks only for the essentials
 // and saves them through the same endpoint as the "Your page" form, sending
 // only the fields that changed, so nothing else on their page changes. Each
 // time it opens it starts from what is saved now (current()), never from a
@@ -78,7 +79,7 @@ export function mountSetup({ creator, current, pageUrl, save, onDone }) {
   const nodes = screens.map((s, i) => {
     bars.append(el('li', {}, el('i')));
     const h = el('h2', {}, s.h[0], el('em', { text: s.h[1] }));
-    const sec = el('section', { class: 'su-screen', 'aria-label': (i + 1) + ' of ' + screens.length + ': ' + s.k },
+    const sec = el('section', { class: 'su-screen', tabindex: '-1', 'aria-label': (i + 1) + ' of ' + screens.length + ': ' + s.k },
       el('div', { class: 'su-card' },
         el('p', { class: 'su-k', text: s.k }), h, el('p', { class: 'su-p', text: s.p }), ...s.body,
         el('p', { class: 'su-status', role: 'status' }),
@@ -90,33 +91,72 @@ export function mountSetup({ creator, current, pageUrl, save, onDone }) {
   });
 
   let at = 0;
+  // Shows screen i: earlier screens wait off to the left, later ones to the
+  // right, and only the one in view can be reached by keyboard.
+  const show = (i, focus) => {
+    const from = at;
+    at = i;
+    nodes.forEach((n, k) => {
+      // Only the screen leaving and the one arriving move; the rest jump.
+      n.style.transition = k === i || k === from ? '' : 'none';
+      n.classList.toggle('on', k === i);
+      n.classList.toggle('past', k < i);
+      n.inert = k !== i;
+      n.setAttribute('aria-hidden', k === i ? 'false' : 'true');
+    });
+    bars.querySelectorAll('li').forEach((li, n) => { li.classList.toggle('on', n === i); li.classList.toggle('done', n < i); });
+    nodes[i].scrollTop = 0;
+    // Focus the screen itself, so a phone keyboard doesn't pop up on every step.
+    if (focus) nodes[i].focus({ preventScroll: true });
+  };
   const go = (i) => {
     i = Math.max(0, Math.min(nodes.length - 1, i));
-    nodes[i].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  };
-  const mark = (i) => {
-    at = i;
-    bars.querySelectorAll('li').forEach((li, n) => { li.classList.toggle('on', n === i); li.classList.toggle('done', n < i); });
+    if (i !== at) show(i, true);
   };
   feed.addEventListener('click', (e) => {
     if (e.target.closest('.su-next')) go(at + 1);
     else if (e.target.closest('.su-back')) go(at - 1);
   });
-  // Which screen is showing, as the feed snaps.
-  const io = new IntersectionObserver((entries) => {
-    for (const en of entries) if (en.isIntersecting) mark(nodes.indexOf(en.target));
-  }, { root: feed, threshold: 0.6 });
-  nodes.forEach((n) => io.observe(n));
+  // A swipe is the same as pressing Next or Back. Left or up goes on, right
+  // or down goes back; up and down only where the screen has nothing to
+  // scroll (a landscape phone scrolls the screen instead).
+  let sx = null, sy = 0, st = 0;
+  feed.addEventListener('touchstart', (e) => {
+    // A drag inside a field scrolls or selects its text; it isn't a swipe.
+    if (e.touches.length !== 1 || e.target.closest('input')) { sx = null; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+  }, { passive: true });
+  feed.addEventListener('touchend', (e) => {
+    if (sx === null) return;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    sx = null;
+    if (Date.now() - st > 800) return;
+    const scrolls = nodes[at].scrollHeight > nodes[at].clientHeight + 2;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) go(at + (dx < 0 ? 1 : -1));
+    else if (!scrolls && Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.2) go(at + (dy < 0 ? 1 : -1));
+  }, { passive: true });
+  // A mouse wheel or trackpad flick: one screen per gesture.
+  let wheelUntil = 0;
+  feed.addEventListener('wheel', (e) => {
+    // Ctrl+wheel (and trackpad pinch) is zooming, not a swipe.
+    if (e.ctrlKey || nodes[at].scrollHeight > nodes[at].clientHeight + 2) return;
+    e.preventDefault();
+    const now = Date.now(), d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    const wasIdle = now > wheelUntil;
+    wheelUntil = now + 450;
+    if (wasIdle && Math.abs(d) > 8) go(at + (d > 0 ? 1 : -1));
+  }, { passive: false });
   root.addEventListener('keydown', (e) => {
     if (e.key === 'Tab') {
       // Keep focus inside the setup while it is open.
-      const items = [...root.querySelectorAll('button, input, a[href]')].filter((n) => !n.closest('[hidden]') && n.offsetParent !== null);
+      const items = [...root.querySelectorAll('button, input, a[href]')].filter((n) => !n.closest('[hidden], [inert]') && n.offsetParent !== null);
       if (!items.length) return;
       const f = items[0], l = items[items.length - 1];
       if (e.shiftKey && (document.activeElement === f || document.activeElement === root)) { e.preventDefault(); l.focus(); }
       else if (!e.shiftKey && document.activeElement === l) { e.preventDefault(); f.focus(); }
     } else if (e.key === 'Escape') { e.preventDefault(); finish(); }
     else if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'radio') { e.preventDefault(); go(at + 1); }
+    else if ((e.key === 'PageDown' || e.key === 'PageUp') && e.target.tagName !== 'INPUT') { e.preventDefault(); go(at + (e.key === 'PageDown' ? 1 : -1)); }
   });
 
   // A message on the screen it is about (each screen has its own line).
@@ -189,8 +229,7 @@ export function mountSetup({ creator, current, pageUrl, save, onDone }) {
       fillFromSaved();
       root.hidden = false;
       document.documentElement.classList.add('su-open');
-      feed.scrollTop = 0;
-      mark(0);
+      show(0, false);
       root.focus();
     },
     FIELDS,

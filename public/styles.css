@@ -3848,9 +3848,14 @@ html.su-open, html.su-open body { overflow: hidden; }
 .su-bars li.done i, .su-bars li.on i { width: 100%; }
 .su-bars li.done i { background: #C13E1E; }
 .su-close { position: absolute; z-index: 2; top: max(4px, calc(env(safe-area-inset-top, 0px) - 8px)); right: 10px; min-height: 40px; padding: 0 14px; border: 0; background: none; color: #6b6962; font: 600 .9rem var(--font); cursor: pointer; }
-.su-feed { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
-.su-feed::-webkit-scrollbar { display: none; }
-.su-screen { min-height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; place-items: center; padding: 56px 20px max(28px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+/* Screens stack in one place; the one in view sits still, later ones wait
+   to the right and earlier ones ease off to the left, like the home phone. */
+.su-feed { position: absolute; inset: 0; overflow: hidden; overflow: clip; touch-action: pan-y pinch-zoom; }
+.su-screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; place-items: center; padding: 56px 20px max(28px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: #F5F0E7; transform: translateX(100%); transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .6s cubic-bezier(.32,.72,0,1); }
+.su-screen.on { transform: none; box-shadow: -20px 0 30px -22px rgba(0,0,0,.35); }
+.su-screen.past { transform: translateX(-30%); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .su-screen { transition: none !important; } }
+.su-screen:focus { outline: none; }
 .su-card { width: 100%; max-width: 420px; }
 .su-k { margin: 0 0 8px; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #C13E1E; }
 .su h2 { margin: 0; font-size: clamp(1.9rem, 8vw, 2.6rem); line-height: 1.05; letter-spacing: -.02em; }
@@ -3879,3 +3884,9 @@ html.su-open, html.su-open body { overflow: hidden; }
 .su-link b, .su-opt b, .su-field input, .su-own input { color: #181817; }
 @media (prefers-reduced-motion: reduce) { .su-bars li i { transition: none; } }
 .pp-setup-again { margin-top: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .84rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* The setup's fields: the card is the box, so the input itself has none
+   (beats the page-wide body.jpn input rules), and the screen takes focus
+   without a ring when it slides in. */
+body.jpn .su .su-field input, body.jpn .su .su-own input,
+body.jpn .su .su-field input:focus, body.jpn .su .su-own input:focus { border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0; min-height: 0; background: none; outline: none; }
+body.jpn .su .su-screen:focus, body.jpn .su .su-screen:focus-visible { outline: none; }
