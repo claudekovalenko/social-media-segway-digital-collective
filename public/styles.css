@@ -3842,19 +3842,18 @@ body.ig.wide .hero h1::after{display:none}
 html.su-open, html.su-open body { overflow: hidden; }
 .su { position: fixed; inset: 0; z-index: 200; background: #F5F0E7; color: #181817; font-family: var(--font); }
 .su[hidden] { display: none; }
+.su, .su * { -webkit-tap-highlight-color: transparent; }
 .su-bars { position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top, 0px)); left: 16px; right: 84px; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .su-bars li { flex: 1; height: 3px; border-radius: 2px; background: rgba(24,24,23,.14); overflow: hidden; }
 .su-bars li i { display: block; height: 100%; width: 0; background: #181817; transition: width .45s cubic-bezier(.32,.72,0,1); }
 .su-bars li.done i, .su-bars li.on i { width: 100%; }
 .su-bars li.done i { background: #C13E1E; }
 .su-close { position: absolute; z-index: 2; top: max(4px, calc(env(safe-area-inset-top, 0px) - 8px)); right: 10px; min-height: 40px; padding: 0 14px; border: 0; background: none; color: #6b6962; font: 600 .9rem var(--font); cursor: pointer; }
-/* Screens stack in one place; the one in view sits still, later ones wait
-   to the right and earlier ones ease off to the left, like the home phone. */
+/* Screens stack in one place. Moving between them is animated in setup.js:
+   the next one opens out of the button tapped, like opening an app. */
 .su-feed { position: absolute; inset: 0; overflow: hidden; overflow: clip; touch-action: pan-y pinch-zoom; }
-.su-screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; place-items: center; padding: 56px 20px max(28px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: #F5F0E7; transform: translateX(100%); transition: transform .6s cubic-bezier(.32,.72,0,1), opacity .6s cubic-bezier(.32,.72,0,1); }
-.su-screen.on { transform: none; box-shadow: -20px 0 30px -22px rgba(0,0,0,.35); }
-.su-screen.past { transform: translateX(-30%); opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .su-screen { transition: none !important; } }
+.su-screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; place-items: center; padding: 56px 20px max(28px, env(safe-area-inset-bottom, 0px)); box-sizing: border-box; background: #F5F0E7; visibility: hidden; }
+.su-screen.on, .su-screen.leaving { visibility: visible; }
 .su-screen:focus { outline: none; }
 .su-card { width: 100%; max-width: 420px; }
 .su-k { margin: 0 0 8px; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #C13E1E; }

@@ -1,7 +1,8 @@
 // The first-time setup a creator sees once they're approved: one thing per
-// screen, full screen, with progress bars across the top like Stories. A
-// swipe does exactly what Next or Back does: the next screen slides in from
-// the right like tapping into a page (the same move as the home page phone). It asks only for the essentials
+// screen, full screen, with progress bars across the top like Stories. Each
+// step opens out of the button you tap, like opening an app, and Back folds
+// it back into the Back button. A swipe plays exactly the same move, as if
+// you had tapped Next or Back. It asks only for the essentials
 // and saves them through the same endpoint as the "Your page" form, sending
 // only the fields that changed, so nothing else on their page changes. Each
 // time it opens it starts from what is saved now (current()), never from a
@@ -33,15 +34,22 @@ function choice(name, label, ownLabel, placeholder, value) {
   input.value = value || '';
   const field = el('div', { class: 'su-own' }, input);
   wrap.append(net, own, field);
-  const set = (isOwn) => {
+  const set = (isOwn, animate) => {
     net.querySelector('input').checked = !isOwn;
     own.querySelector('input').checked = isOwn;
+    const opening = field.hidden && isOwn;
     field.hidden = !isOwn;
+    // The link field opens smoothly out of the choice that was tapped.
+    if (animate && opening && field.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const h = field.offsetHeight;
+      field.animate([{ height: '0px', opacity: 0, transform: 'scale(.96)', overflow: 'hidden' }, { height: h + 'px', opacity: 1, transform: 'none', overflow: 'hidden' }],
+        { duration: 380, easing: 'cubic-bezier(.32,.72,0,1)' });
+    }
     net.classList.toggle('on', !isOwn);
     own.classList.toggle('on', isOwn);
   };
   net.querySelector('input').addEventListener('change', () => set(false));
-  own.querySelector('input').addEventListener('change', () => { set(true); input.focus(); });
+  own.querySelector('input').addEventListener('change', () => { set(true, true); input.focus({ preventScroll: true }); });
   set(mine);
   const fill = (v) => { input.value = v || ''; set(!!v); input.dispatchEvent(new Event('change')); };
   return { node: wrap, value: () => (own.querySelector('input').checked ? input.value.trim() : ''), input, fill };
@@ -91,31 +99,100 @@ export function mountSetup({ creator, current, pageUrl, save, onDone }) {
   });
 
   let at = 0;
-  // Shows screen i: earlier screens wait off to the left, later ones to the
-  // right, and only the one in view can be reached by keyboard.
-  const show = (i, focus) => {
+  let running = [];
+  let settle = () => {};
+  const EASE = 'cubic-bezier(.32,.72,0,1)';
+  // Where a move starts or ends: going on, the Next button that was tapped
+  // (or that a swipe stands for); going back, the Next button on the screen
+  // returned to, the one that opened the screen being left.
+  const originOf = (from, to, forward, el) => {
+    const b = (forward && el) || nodes[forward ? from : to].querySelector('.su-next, .su-actions .su-btn') || nodes[from].querySelector('.su-card');
+    const f = feed.getBoundingClientRect(), r = b.getBoundingClientRect();
+    // Off screen (a landscape phone scrolled away): grow from the middle.
+    if (r.bottom < f.top || r.top > f.bottom || !r.width) return { box: `inset(45% 40% 45% 40% round 24px)`, color: '#F5F0E7' };
+    const t = Math.max(0, r.top - f.top), l = Math.max(0, r.left - f.left);
+    const bt = Math.max(0, f.bottom - r.bottom), rt = Math.max(0, f.right - r.right);
+    // Always the Next button's ink, not a hover colour, so it reads as that
+    // button opening into the page.
+    return { box: `inset(${t}px ${rt}px ${bt}px ${l}px round ${r.height / 2}px)`, color: '#181817' };
+  };
+  // Shows screen i. Going on, it opens out of the button tapped; going back,
+  // the screen being left folds into the Back button. Only those two screens
+  // take part, and only the one in view can be reached by keyboard.
+  const show = (i, focus, el) => {
     const from = at;
+    // A move still playing ends now, cleanly, before the next one starts.
+    settle();
     at = i;
+    const forward = i > from;
+    const animate = focus && from !== i && !!feed.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Back at the top first, so a fold measures the button where it will be.
+    nodes[i].scrollTop = 0;
+    const o = animate ? originOf(from, i, forward, el) : null;
     nodes.forEach((n, k) => {
-      // Only the screen leaving and the one arriving move; the rest jump.
-      n.style.transition = k === i || k === from ? '' : 'none';
       n.classList.toggle('on', k === i);
-      n.classList.toggle('past', k < i);
+      n.classList.toggle('leaving', animate && k === from);
+      n.style.zIndex = '';
       n.inert = k !== i;
       n.setAttribute('aria-hidden', k === i ? 'false' : 'true');
     });
+    if (animate) try {
+      const full = 'inset(0px 0px 0px 0px round 0px)';
+      const ivory = '#F5F0E7';
+      const top = forward ? nodes[i] : nodes[from];
+      const under = forward ? nodes[from] : nodes[i];
+      top.style.zIndex = '2';
+      // The button's ink lightens to the page colour as it opens; a shade
+      // darker than the page until it is nearly full, so its edge shows.
+      const grow = [{ clipPath: o.box, backgroundColor: o.color }, { backgroundColor: '#E6DDCD', offset: .35 }, { clipPath: full, backgroundColor: ivory }];
+      const card = top.querySelector('.su-card');
+      running = [
+        top.animate(forward ? grow : grow.slice().reverse().map((k, n) => ({ ...k, offset: n === 1 ? .65 : n / 2 })), { duration: forward ? 560 : 480, easing: EASE, fill: 'forwards' }),
+        card.animate(forward ? [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 0, offset: .3 }, { opacity: 1, transform: 'none' }]
+          : [{ opacity: 1, transform: 'none' }, { opacity: 0, offset: .55 }, { opacity: 0, transform: 'scale(.94)' }], { duration: forward ? 560 : 480, easing: EASE, fill: 'forwards' }),
+        // The page underneath steps back and fades, so the two never mix.
+        under.animate(forward ? [{ transform: 'none', opacity: 1 }, { opacity: 0, offset: .4 }, { transform: 'scale(.92)', opacity: 0 }]
+          : [{ transform: 'scale(.92)', opacity: 0 }, { opacity: 0, offset: .45 }, { transform: 'none', opacity: 1 }], { duration: forward ? 560 : 480, easing: EASE, fill: 'forwards' }),
+      ];
+      // Each part holds its last frame (fill: forwards) until the whole move
+      // is tidied up, so nothing flashes back for a frame at the end.
+      const leaving = nodes[from];
+      let done = false;
+      settle = () => {
+        if (done) return;
+        done = true;
+        leaving.classList.remove('leaving');
+        top.style.zIndex = '';
+        running.forEach((a) => a.cancel());
+        running = [];
+        settle = () => {};
+      };
+      if (running[0].finished) running[0].finished.then(() => settle(), () => {});
+      else running[0].onfinish = () => settle();
+    } catch {
+      // A browser that can't run this move just switches screens.
+      settle();
+      running.forEach((x) => x.cancel());
+      running = [];
+      nodes.forEach((n) => {
+        n.classList.remove('leaving');
+        n.style.zIndex = '';
+        if (n.getAnimations) n.getAnimations({ subtree: true }).forEach((x) => x.cancel());
+      });
+    }
     bars.querySelectorAll('li').forEach((li, n) => { li.classList.toggle('on', n === i); li.classList.toggle('done', n < i); });
     nodes[i].scrollTop = 0;
     // Focus the screen itself, so a phone keyboard doesn't pop up on every step.
     if (focus) nodes[i].focus({ preventScroll: true });
   };
-  const go = (i) => {
+  const go = (i, el) => {
     i = Math.max(0, Math.min(nodes.length - 1, i));
-    if (i !== at) show(i, true);
+    if (i !== at) show(i, true, el);
   };
   feed.addEventListener('click', (e) => {
-    if (e.target.closest('.su-next')) go(at + 1);
-    else if (e.target.closest('.su-back')) go(at - 1);
+    const next = e.target.closest('.su-next'), back = e.target.closest('.su-back');
+    if (next) go(at + 1, next);
+    else if (back) go(at - 1, back);
   });
   // A swipe is the same as pressing Next or Back. Left or up goes on, right
   // or down goes back; up and down only where the screen has nothing to
