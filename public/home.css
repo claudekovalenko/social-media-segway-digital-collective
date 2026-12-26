@@ -699,20 +699,21 @@ body.v2 .v2-root .v2-pin{position:relative;display:flex;flex-direction:column;al
 body.v2 .v2-root .v2-phonewrap{position:relative}
 body.v2 .v2-root .v2-ex{position:absolute;top:-10px;right:18px;z-index:3;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ivory);background:var(--terracotta);border-radius:999px;padding:3px 9px}
 body.v2 .v2-root .v2-screen{position:relative;overflow:hidden;height:576px;min-height:0;padding:0}
-body.v2 .v2-root .hs{position:absolute;inset:0;will-change:transform;padding:26px 18px 22px;transition:transform .6s cubic-bezier(.32,.72,0,1),opacity .6s cubic-bezier(.32,.72,0,1)}
-/* where each screen sits, like tapping into a page in an app: on screen,
-   waiting to the right, or eased off to the left behind the new one */
-body.v2 .v2-root .v2-stage .hs{transform:translateX(100%)}
+body.v2 .v2-root .hs{position:absolute;inset:0;padding:26px 18px 22px}
+/* Which screen shows. Moving between them is animated in hero-scroll.js:
+   the thing tapped presses in and the next screen opens out of it, like
+   opening an app; scrolling back folds it into that spot again. */
+body.v2 .v2-root .v2-stage .hs{visibility:hidden}
 body.v2 .v2-root .v2-stage[data-scene="0"] .hs-bio,
 body.v2 .v2-root .v2-stage[data-scene="1"] .hs-links,
 body.v2 .v2-root .v2-stage[data-scene="2"] .hs-page,
 body.v2 .v2-root .v2-stage[data-scene="3"] .hs-page,
-body.v2 .v2-root .v2-stage[data-scene="4"] .hs-dash{transform:none}
+body.v2 .v2-root .v2-stage[data-scene="4"] .hs-dash{visibility:visible}
 body.v2 .v2-root .v2-stage[data-scene="1"] .hs-bio,
 body.v2 .v2-root .v2-stage[data-scene="2"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="2"] .hs-links,
 body.v2 .v2-root .v2-stage[data-scene="3"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="3"] .hs-links,
 body.v2 .v2-root .v2-stage[data-scene="4"] .hs-bio, body.v2 .v2-root .v2-stage[data-scene="4"] .hs-links,
-body.v2 .v2-root .v2-stage[data-scene="4"] .hs-page{transform:translateX(-30%);opacity:0}
+body.v2 .v2-root .v2-stage[data-scene="4"] .hs-page{visibility:hidden}
 
 /* the creator's Instagram profile */
 body.v2 .v2-root .hs-bio{background:#000;color:#f5f5f5;padding-top:36px}
@@ -880,13 +881,10 @@ body.v2 .v2-root .v2-cubes small{position:absolute;top:22px;right:18px;padding:2
 }
 body.v2 .v2-root .v2-cubes:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:20px}
 @media (max-width:640px){body.v2 .v2-root .v2-cubes:focus-visible{outline-offset:-2px}}
-/* A soft edge on the screen coming in, only on the one that is (or is
-   becoming) the screen in view, so the parked ones don't shade its edge. */
-body.v2 .v2-root .v2-stage[data-scene="0"] .hs-bio,
-body.v2 .v2-root .v2-stage[data-scene="1"] .hs-links,
-body.v2 .v2-root .v2-stage[data-scene="2"] .hs-page,
-body.v2 .v2-root .v2-stage[data-scene="3"] .hs-page,
-body.v2 .v2-root .v2-stage[data-scene="4"] .hs-dash{box-shadow:-20px 0 30px -22px rgba(0,0,0,.4)}
+/* While a move plays, the screen leaving stays drawn under the new one. */
+body.v2 .v2-root .v2-stage .hs.hs-leaving{visibility:visible}
+/* The fingertip that taps. */
+body.v2 .v2-root .hs-touch{position:absolute;z-index:5;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.25);pointer-events:none;opacity:0}
 
 /* "One link. Three steps." smaller: compact cards instead of big squares. */
 body.v2 .v2-root .v2-cubes{gap:12px;max-width:660px;margin-top:20px}

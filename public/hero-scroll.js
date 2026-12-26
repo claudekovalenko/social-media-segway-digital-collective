@@ -40,16 +40,95 @@
   document.body.appendChild(probe);
   function smallViewport() { return Math.min(window.innerHeight, probe.getBoundingClientRect().height || window.innerHeight); }
 
+  // What gets tapped on each scene to reach the next one: the link in the
+  // bio, the journey link, the Know God step, and the commitment button.
+  var TAP = ['.hb-link', '.hl-jpn', '.v2-step.v2-open', '.v2-commit'];
+  var phoneScreen = stage.querySelector('.v2-screen');
+  var touch = document.createElement('span');
+  touch.className = 'hs-touch';
+  touch.setAttribute('aria-hidden', 'true');
+  if (phoneScreen) phoneScreen.appendChild(touch);
+  var EASE = 'cubic-bezier(.32,.72,0,1)';
+  var moving = [], settle = function () {};
+  function tapTarget(sc) {
+    var scr = screens[SCREEN[sc]];
+    return scr && TAP[sc] ? scr.querySelector(TAP[sc]) : null;
+  }
+  // The tapped thing's box inside its screen, in percent, so the phone's
+  // zoom on short screens doesn't matter.
+  function boxOf(el) {
+    var s = el.closest('.hs').getBoundingClientRect(), r = el.getBoundingClientRect();
+    var pc = function (v, of) { return Math.max(0, v / of * 100).toFixed(2) + '%'; };
+    return {
+      clip: 'inset(' + pc(r.top - s.top, s.height) + ' ' + pc(s.right - r.right, s.width) + ' ' + pc(s.bottom - r.bottom, s.height) + ' ' + pc(r.left - s.left, s.width) + ' round 12px)',
+      x: ((r.left + r.width / 2 - s.left) / s.width * 100) + '%',
+      y: ((r.top + r.height / 2 - s.top) / s.height * 100) + '%'
+    };
+  }
+  // One step forward: the fingertip taps and the thing presses in, and at the
+  // same moment the next screen starts opening out of it. One step back: the
+  // screen folds back into the thing that opened it. Jumps just fade.
+  function move(fromScene, toScene) {
+    settle();
+    if (reduce.matches || !phoneScreen || !phoneScreen.animate || fromScene < 0) return;
+    var a = SCREEN[fromScene], b = SCREEN[toScene];
+    var forward = toScene === fromScene + 1, back = toScene === fromScene - 1;
+    var anims = [], leaving = null, top = null;
+    try {
+      var t = forward ? tapTarget(fromScene) : back ? tapTarget(toScene) : null;
+      if (forward && t) {
+        var bx = boxOf(t);
+        touch.style.left = bx.x; touch.style.top = bx.y;
+        // Gone by the time the new screen has opened, so it never rests on
+        // a different button there.
+        anims.push(touch.animate([{ opacity: 0, transform: 'scale(1.6)' }, { opacity: 1, transform: 'scale(.9)', offset: .4 }, { opacity: 0, transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }));
+        anims.push(t.animate([{ transform: 'none' }, { transform: 'scale(.94)', offset: .4 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }));
+      }
+      if (a !== b && t && (forward || back)) {
+        var box = boxOf(t).clip, full = 'inset(0% 0% 0% 0% round 0px)';
+        leaving = screens[a];
+        leaving.classList.add('hs-leaving');
+        top = forward ? screens[b] : screens[a];
+        var under = forward ? screens[a] : screens[b];
+        top.style.zIndex = '2';
+        var T = { duration: forward ? 520 : 440, easing: EASE, fill: 'both', delay: forward ? 60 : 0 };
+        anims.push(top.animate(forward
+          ? [{ clipPath: box, transform: 'scale(.98)' }, { clipPath: full, transform: 'none' }]
+          : [{ clipPath: full, transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { clipPath: box, transform: 'scale(.98)', opacity: 0 }], T));
+        anims.push(under.animate(forward
+          ? [{ transform: 'none', opacity: 1 }, { transform: 'scale(.94)', opacity: 0 }]
+          : [{ transform: 'scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], T));
+      } else if (a !== b) {
+        anims.push(screens[b].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }));
+      }
+    } catch (e) { /* a browser that can't run the move just switches */ }
+    moving = anims;
+    var done = false;
+    settle = function () {
+      if (done) return;
+      done = true;
+      if (leaving) leaving.classList.remove('hs-leaving');
+      if (top) top.style.zIndex = '';
+      moving.forEach(function (x) { x.cancel(); });
+      moving = [];
+      settle = function () {};
+    };
+    // Tidy up once every part has finished.
+    var left = anims.length;
+    if (!left) settle();
+    anims.forEach(function (x) {
+      var one = function () { if (--left === 0) settle(); };
+      if (x.finished) x.finished.then(one, function () {});
+      else x.onfinish = one;
+    });
+  }
+
   function show(n) {
     n = Math.max(0, Math.min(N - 1, n));
     if (n === scene) return;
-    // Only the screen leaving and the one arriving animate; any in between
-    // (a jump, or the loop back to the start) moves out of sight instantly.
-    var from = SCREEN[scene], to = SCREEN[n];
-    for (var k = 0; k < screens.length; k++) {
-      screens[k].style.transition = (k === from || k === to) ? '' : 'none';
-    }
+    var was = scene;
     scene = n;
+    move(was, n);
     stage.setAttribute('data-scene', String(n));
     for (var i = 0; i < N; i++) {
       caps[i].classList.toggle('on', i === n);
@@ -74,7 +153,7 @@
   }
   // While scrolling, move one scene at a time and let each one land before
   // the next, so a hard flick still shows every screen instead of skipping.
-  var stepTimer = null, STEP_MS = 620; // just over the .6s slide in home.css
+  var stepTimer = null, STEP_MS = 460; // most of a move: the next can start as it lands
   function target() { return Math.min(N - 1, Math.floor(progress() * N)); }
   function fromScroll(jump) {
     if (!pinned) return;
