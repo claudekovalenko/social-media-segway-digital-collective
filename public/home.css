@@ -883,8 +883,6 @@ body.v2 .v2-root .v2-cubes:focus-visible{outline:2px solid var(--ink);outline-of
 @media (max-width:640px){body.v2 .v2-root .v2-cubes:focus-visible{outline-offset:-2px}}
 /* While a move plays, the screen leaving stays drawn under the new one. */
 body.v2 .v2-root .v2-stage .hs.hs-leaving{visibility:visible}
-/* The fingertip that taps. */
-body.v2 .v2-root .hs-touch{position:absolute;z-index:5;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.25);pointer-events:none;opacity:0}
 
 /* "One link. Three steps." smaller: compact cards instead of big squares. */
 body.v2 .v2-root .v2-cubes{gap:12px;max-width:660px;margin-top:20px}

@@ -3,9 +3,11 @@
 // responses with a new one arriving.
 //
 // Scrolling drives it, the way the NPL SoCal home page pins its globe: the
-// stage is taller than the screen, the phone stays pinned while you scroll
-// through it, and each stretch of scroll is one scene (scrolling back up runs
-// it backwards). The pinned block is only as tall as the phone and its
+// stage is taller than the screen and the phone stays pinned. While it is
+// pinned the page holds still and each swipe (a touch swipe, one wheel or
+// trackpad gesture, an arrow key) moves exactly one scene, however hard or
+// fast it is; scrolling back up runs it backwards. Past the last scene (or
+// before the first) the next swipe scrolls the page on as normal. The pinned block is only as tall as the phone and its
 // caption, centred in the screen, so there is no empty band before or after
 // it. The pin is only used when they fit on the screen; otherwise, and with
 // reduced motion, it doesn't pin:
@@ -44,10 +46,6 @@
   // bio, the journey link, the Know God step, and the commitment button.
   var TAP = ['.hb-link', '.hl-jpn', '.v2-step.v2-open', '.v2-commit'];
   var phoneScreen = stage.querySelector('.v2-screen');
-  var touch = document.createElement('span');
-  touch.className = 'hs-touch';
-  touch.setAttribute('aria-hidden', 'true');
-  if (phoneScreen) phoneScreen.appendChild(touch);
   var EASE = 'cubic-bezier(.32,.72,0,1)';
   var moving = [], settle = function () {};
   function tapTarget(sc) {
@@ -59,14 +57,10 @@
   function boxOf(el) {
     var s = el.closest('.hs').getBoundingClientRect(), r = el.getBoundingClientRect();
     var pc = function (v, of) { return Math.max(0, v / of * 100).toFixed(2) + '%'; };
-    return {
-      clip: 'inset(' + pc(r.top - s.top, s.height) + ' ' + pc(s.right - r.right, s.width) + ' ' + pc(s.bottom - r.bottom, s.height) + ' ' + pc(r.left - s.left, s.width) + ' round 12px)',
-      x: ((r.left + r.width / 2 - s.left) / s.width * 100) + '%',
-      y: ((r.top + r.height / 2 - s.top) / s.height * 100) + '%'
-    };
+    return { clip: 'inset(' + pc(r.top - s.top, s.height) + ' ' + pc(s.right - r.right, s.width) + ' ' + pc(s.bottom - r.bottom, s.height) + ' ' + pc(r.left - s.left, s.width) + ' round 12px)' };
   }
-  // One step forward: the fingertip taps and the thing presses in, and at the
-  // same moment the next screen starts opening out of it. One step back: the
+  // One step forward: the thing tapped presses in, and at the same moment
+  // the next screen starts opening out of it. One step back: the
   // screen folds back into the thing that opened it. Jumps just fade.
   function move(fromScene, toScene) {
     settle();
@@ -77,12 +71,7 @@
     try {
       var t = forward ? tapTarget(fromScene) : back ? tapTarget(toScene) : null;
       if (forward && t) {
-        var bx = boxOf(t);
-        touch.style.left = bx.x; touch.style.top = bx.y;
-        // Gone by the time the new screen has opened, so it never rests on
-        // a different button there.
-        anims.push(touch.animate([{ opacity: 0, transform: 'scale(1.6)' }, { opacity: 1, transform: 'scale(.9)', offset: .4 }, { opacity: 0, transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }));
-        anims.push(t.animate([{ transform: 'none' }, { transform: 'scale(.94)', offset: .4 }, { transform: 'none' }], { duration: 300, easing: 'ease-out' }));
+        anims.push(t.animate([{ transform: 'none' }, { transform: 'scale(.94)', offset: .4 }, { transform: 'none' }], { duration: 260, easing: 'ease-out' }));
       }
       if (a !== b && t && (forward || back)) {
         var box = boxOf(t).clip, full = 'inset(0% 0% 0% 0% round 0px)';
@@ -91,7 +80,7 @@
         top = forward ? screens[b] : screens[a];
         var under = forward ? screens[a] : screens[b];
         top.style.zIndex = '2';
-        var T = { duration: forward ? 520 : 440, easing: EASE, fill: 'both', delay: forward ? 60 : 0 };
+        var T = { duration: forward ? 420 : 380, easing: EASE, fill: 'both', delay: forward ? 30 : 0 };
         anims.push(top.animate(forward
           ? [{ clipPath: box, transform: 'scale(.98)' }, { clipPath: full, transform: 'none' }]
           : [{ clipPath: full, transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { clipPath: box, transform: 'scale(.98)', opacity: 0 }], T));
@@ -153,7 +142,7 @@
   }
   // While scrolling, move one scene at a time and let each one land before
   // the next, so a hard flick still shows every screen instead of skipping.
-  var stepTimer = null, STEP_MS = 460; // most of a move: the next can start as it lands
+  var stepTimer = null, STEP_MS = 340; // most of a move: the next can start as it lands
   function target() { return Math.min(N - 1, Math.floor(progress() * N)); }
   function fromScroll(jump) {
     if (!pinned) return;
@@ -211,7 +200,13 @@
       hero.classList.toggle('v2-hero-pinned', pinned && twoCol);
     }
     if (reduce.matches) { stop(); show(REST); }
-    else if (pinned) { stop(); stickCache = null; fromScroll(true); }
+    else if (pinned) {
+      stop(); stickCache = null;
+      // Held at the phone: keep the scene and hold it there at the new size.
+      // Otherwise show the scene for where the page is.
+      if (wasIn && scene >= 0) hold(); else fromScroll(true);
+      wasIn = inZone(rawP());
+    }
     else play();
   }
 
@@ -220,9 +215,12 @@
     Array.prototype.forEach.call(dots, function (d, i) {
       d.addEventListener('click', function () {
         if (pinned) {
-          // Scroll to the middle of that scene's stretch.
-          var top = window.scrollY + stage.getBoundingClientRect().top - stickTop() + run() * (i + 0.5) / N;
-          window.scrollTo({ top: top, behavior: reduce.matches ? 'auto' : 'smooth' });
+          // Show it and hold the page at that scene.
+          show(i);
+          busyUntil = Date.now() + STEP_MS;
+          releasing = false;
+          wasIn = true;
+          hold();
         } else {
           show(i);
           play();
@@ -246,12 +244,165 @@
   pin.addEventListener('focusin', function () { paused = true; stop(); });
   pin.addEventListener('focusout', function () { paused = false; play(); });
 
+  // ---- One swipe, one scene ------------------------------------------------
+  // Only the visitor's own swipes are taken over: wheel and trackpad
+  // gestures, touch swipes and the arrow / page keys while the phone is in
+  // view. Every other scroll (a nav link, Tab moving focus, Home or End, the
+  // browser restoring the page on reload) goes where it was going; the phone
+  // just shows the scene for where the page is.
+  // Where in the run each scene is held: floor(p * N) of these is the scene,
+  // and the first is where the pin starts, so arriving doesn't jump.
+  function holdAt(n) { return n >= N - 1 ? 0.999 : n / (N - 1); }
+  function base() { return window.scrollY + stage.getBoundingClientRect().top - stickTop(); }
+  function rawP() { var r = run(); return r > 0 ? (stickTop() - stage.getBoundingClientRect().top) / r : -1; }
+  function inZone(p) { return p > 0.0005 && p < 0.9995; }
+  function atPhone(p) { return p > -0.02 && p < 1.0; }
+  var busyUntil = 0, lastStepAt = 0, releasing = false, wasIn = false, userUntil = 0, byTouch = false;
+  function hold() {
+    var y = Math.max(0, Math.round(base() + run() * holdAt(scene)));
+    if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
+  }
+  function atEnd(dir) { return (dir > 0 && scene === N - 1) || (dir < 0 && scene === 0); }
+  // One scene on, or back, for each swipe. A hard flick is still one swipe
+  // (its momentum is part of the same gesture). A new swipe made while the
+  // last move is still landing waits and plays straight after it.
+  var pending = 0, pendingTimer = null;
+  function step(dir) {
+    var wait = busyUntil - Date.now();
+    if (wait > 0) {
+      pending = dir;
+      clearTimeout(pendingTimer);
+      pendingTimer = setTimeout(function () {
+        var d = pending;
+        pending = 0;
+        // Only if the page is still held at the phone (not scrolled away).
+        if (d && !releasing && Math.abs(rawP() - holdAt(scene)) < 0.01) step(d);
+      }, wait);
+      return;
+    }
+    if (atEnd(dir)) return;
+    show(scene + dir);
+    lastStepAt = Date.now();
+    busyUntil = lastStepAt + STEP_MS;
+    wasIn = true; // we are holding it here now, not arriving
+    hold();
+  }
+  // Going past either end: this swipe scrolls the page on. A swipe that comes
+  // right after the last step (the tail of the same flick) doesn't count, so
+  // a flick never takes the last step and flies off the page with it.
+  function canLeave() { return Date.now() - lastStepAt > 450; }
+
+  // Wheel and trackpad. A new gesture is a gap of 250ms, or a swipe that
+  // speeds up again while the last one's momentum was dying down.
+  var wheelIdle = 0, wheelMode = null, lastAbs = 0, gestureAt = 0;
+  window.addEventListener('wheel', function (e) {
+    if (!pinned || e.ctrlKey || reduce.matches) return;
+    var now = Date.now();
+    var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
+    var abs = Math.abs(d);
+    var fresh = now > wheelIdle || (abs > 20 && abs > lastAbs * 2.5 && now - gestureAt > 160);
+    wheelIdle = now + 250;
+    lastAbs = abs;
+    if (fresh) { gestureAt = now; releasing = false; }
+    userUntil = now + 300;
+    byTouch = false;
+    if (!atPhone(rawP())) { wheelMode = null; return; }
+    if (!d) return;
+    var dir = d > 0 ? 1 : -1;
+    if (fresh || wheelMode === null) wheelMode = (atEnd(dir) && canLeave()) ? 'page' : 'phone';
+    if (wheelMode === 'page') { releasing = true; return; }
+    e.preventDefault();
+    if (fresh) step(dir);
+  }, { passive: false });
+
+  // Touch: the first move decides. Up or down at the phone moves one scene
+  // (as soon as the swipe is clear); at either end it scrolls the page on.
+  // Sideways swipes are left alone.
+  var ty = null, tx = 0, tMode = null, tDir = 0, tDone = false;
+  window.addEventListener('touchstart', function (e) {
+    ty = (pinned && !reduce.matches && e.touches.length === 1) ? e.touches[0].clientY : null;
+    if (ty !== null) tx = e.touches[0].clientX;
+    tMode = null; tDone = false; releasing = false; byTouch = true;
+  }, { passive: true });
+  window.addEventListener('touchmove', function (e) {
+    if (ty === null) return;
+    if (e.touches.length !== 1) { ty = null; return; }
+    var dy = ty - e.touches[0].clientY, dx = tx - e.touches[0].clientX;
+    if (dy || dx) userUntil = Date.now() + 60000; // a swipe, while the finger is down
+    if (tMode === null) {
+      if (!atPhone(rawP())) { tMode = 'page'; return; }
+      if (!dy && !dx) return;
+      if (Math.abs(dx) > Math.abs(dy)) { tMode = 'side'; return; }
+      tDir = dy > 0 ? 1 : -1;
+      tMode = (atEnd(tDir) && canLeave()) ? 'page' : 'phone';
+      if (tMode === 'page') releasing = true;
+    }
+    if (tMode !== 'phone') return;
+    e.preventDefault();
+    if (!tDone && Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { tDone = true; step(tDir); }
+  }, { passive: false });
+  window.addEventListener('touchend', function () {
+    // A flick's momentum carries on for a moment after the finger lifts. A
+    // tap that didn't move isn't a swipe (it may be a link to further down).
+    userUntil = tMode !== null ? Date.now() + 1200 : 0;
+    if (tMode === 'phone') hold();
+    ty = null; tMode = null;
+  }, { passive: true });
+  window.addEventListener('touchcancel', function () { userUntil = tMode !== null ? Date.now() + 1200 : 0; ty = null; tMode = null; }, { passive: true });
+  // A click (a nav link, a button) is never a swipe, whatever came before.
+  window.addEventListener('click', function () { userUntil = 0; }, true);
+
+  // Keyboard: the keys that scroll a page move one scene instead, while the
+  // phone is in view (Home and End still go to the top and bottom).
+  window.addEventListener('keydown', function (e) {
+    if (!pinned || reduce.matches || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    var k = e.key, dir = 0;
+    var onButton = t && /^(BUTTON|A)$/.test(t.tagName);
+    if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey && !onButton)) dir = 1;
+    else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey && !onButton)) dir = -1;
+    if (!dir) return;
+    if (!atPhone(rawP()) || (atEnd(dir) && canLeave())) { releasing = true; userUntil = Date.now() + 600; return; }
+    e.preventDefault();
+    releasing = false;
+    step(dir);
+  });
+
+  // A scroll of the visitor's own (a flick's momentum, the end of a wheel
+  // gesture) that lands on the phone stops there: arriving from above shows
+  // the first scene, from below the last. Any other scroll is left alone and
+  // the phone shows the scene for where the page is.
   var queued = false;
   window.addEventListener('scroll', function () {
     if (!pinned || queued) return;
     queued = true;
-    requestAnimationFrame(function () { queued = false; fromScroll(); });
+    requestAnimationFrame(function () {
+      queued = false;
+      var p = rawP(), inside = inZone(p);
+      var theirs = Date.now() < userUntil && !releasing;
+      if (!theirs) {
+        // Not a swipe: follow the page.
+        if (inside && Date.now() > busyUntil) { var t2 = Math.min(N - 1, Math.floor(clamp(p) * N)); if (t2 !== scene) show(t2); }
+        wasIn = inside;
+        return;
+      }
+      if (inside && !wasIn) {
+        var n = p < 0.5 ? 0 : N - 1;
+        if (n !== scene) show(n);
+        // Stop a touch flick's momentum here (a phone keeps gliding
+        // otherwise). Not with a mouse: hiding the scrollbar would shift it.
+        if (byTouch) {
+          var root = document.documentElement;
+          root.style.overflow = 'hidden';
+          setTimeout(function () { root.style.overflow = ''; }, 80);
+        }
+      }
+      wasIn = inside;
+      if (inside) hold();
+    });
   }, { passive: true });
+
   // A phone's toolbar grows and shrinks the window as you scroll; that is no
   // reason to redo the layout (and jump the page). On touch screens only a
   // change in width or a big change in height counts; elsewhere any does.
