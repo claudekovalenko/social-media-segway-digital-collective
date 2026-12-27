@@ -162,7 +162,25 @@
     timer = setTimeout(function () { show((scene + 1) % N); play(); }, scene === N - 1 ? 3200 : 2400);
   }
 
+  // A reader further down the page keeps their place through a resize: the
+  // measuring below briefly unpins the phone, which makes the page shorter,
+  // and the browser would otherwise move them (or snap them onto the phone).
   function layout() {
+    var mark = null, markTop = 0;
+    if (!wasIn && stage.getBoundingClientRect().bottom < 0) {
+      mark = document.elementFromPoint(window.innerWidth / 2, Math.min(window.innerHeight - 1, (navH || 0) + 40));
+      if (mark) markTop = mark.getBoundingClientRect().top;
+    }
+    var hadSnap = document.documentElement.classList.contains('hs-snap');
+    if (mark) document.documentElement.classList.remove('hs-snap');
+    measure();
+    if (mark && mark.isConnected) {
+      var by = mark.getBoundingClientRect().top - markTop;
+      if (Math.abs(by) > 1) window.scrollTo({ top: window.scrollY + by, behavior: 'instant' });
+      if (hadSnap && snapReady && pinned && !reduce.matches) document.documentElement.classList.add('hs-snap');
+    }
+  }
+  function measure() {
     navH = nav ? nav.getBoundingClientRect().height : 0;
     document.documentElement.style.setProperty('--pin-top', navH + 'px');
     // Measure with the pin off, so the sizes are the content's own.
@@ -196,6 +214,7 @@
     pinned = !reduce.matches && fits && clipOK;
     if (!pinned && wrap) wrap.style.zoom = '';
     stage.classList.toggle('is-pinned', pinned);
+    if (typeof placeMarks === 'function') placeMarks();
     if (hero) {
       hero.classList.toggle('v2-hero-pinned', pinned && twoCol);
     }
@@ -257,10 +276,21 @@
   function rawP() { var r = run(); return r > 0 ? (stickTop() - stage.getBoundingClientRect().top) / r : -1; }
   function inZone(p) { return p > 0.0005 && p < 0.9995; }
   function atPhone(p) { return p > -0.02 && p < 1.0; }
-  var busyUntil = 0, lastStepAt = 0, releasing = false, wasIn = false, userUntil = 0, byTouch = false;
-  function hold() {
+  var busyUntil = 0, lastStepAt = 0, releasing = false, wasIn = false;
+  // At the first or last scene the stops come off once the step has played
+  // (the browser decides on a stop as the scroll starts, so it can't wait for
+  // the swipe that leaves), and the next swipe that way scrolls the page on.
+  var freeTimer = null, easing = false;
+  function hold(ease) {
+    releasing = false;
+    setFree(false);
+    clearTimeout(freeTimer);
+    if (scene === 0 || scene === N - 1) freeTimer = setTimeout(function () { setFree(true); }, 450);
     var y = Math.max(0, Math.round(base() + run() * holdAt(scene)));
-    if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: 'instant' });
+    // A step jumps (the phone is pinned, so only its screen changes); a page
+    // that came to rest between scenes eases onto the nearest one.
+    easing = !!ease && Math.abs(window.scrollY - y) > 1;
+    if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: ease ? 'smooth' : 'instant' });
   }
   function atEnd(dir) { return (dir > 0 && scene === N - 1) || (dir < 0 && scene === 0); }
   // One scene on, or back, for each swipe. A hard flick is still one swipe
@@ -276,7 +306,7 @@
         var d = pending;
         pending = 0;
         // Only if the page is still held at the phone (not scrolled away).
-        if (d && !releasing && Math.abs(rawP() - holdAt(scene)) < 0.01) step(d);
+        if (d && Math.abs(rawP() - holdAt(scene)) < 0.01) step(d);
       }, wait);
       return;
     }
@@ -303,14 +333,12 @@
     var fresh = now > wheelIdle || (abs > 20 && abs > lastAbs * 2.5 && now - gestureAt > 160);
     wheelIdle = now + 250;
     lastAbs = abs;
-    if (fresh) { gestureAt = now; releasing = false; }
-    userUntil = now + 300;
-    byTouch = false;
+    if (fresh) gestureAt = now;
     if (!atPhone(rawP())) { wheelMode = null; return; }
     if (!d) return;
     var dir = d > 0 ? 1 : -1;
     if (fresh || wheelMode === null) wheelMode = (atEnd(dir) && canLeave()) ? 'page' : 'phone';
-    if (wheelMode === 'page') { releasing = true; return; }
+    if (wheelMode === 'page') { releasing = true; setFree(true); return; }
     e.preventDefault();
     if (fresh) step(dir);
   }, { passive: false });
@@ -322,35 +350,29 @@
   window.addEventListener('touchstart', function (e) {
     ty = (pinned && !reduce.matches && e.touches.length === 1) ? e.touches[0].clientY : null;
     if (ty !== null) tx = e.touches[0].clientX;
-    tMode = null; tDone = false; releasing = false; byTouch = true;
+    tMode = null; tDone = false;
   }, { passive: true });
   window.addEventListener('touchmove', function (e) {
     if (ty === null) return;
     if (e.touches.length !== 1) { ty = null; return; }
     var dy = ty - e.touches[0].clientY, dx = tx - e.touches[0].clientX;
-    if (dy || dx) userUntil = Date.now() + 60000; // a swipe, while the finger is down
     if (tMode === null) {
       if (!atPhone(rawP())) { tMode = 'page'; return; }
       if (!dy && !dx) return;
       if (Math.abs(dx) > Math.abs(dy)) { tMode = 'side'; return; }
       tDir = dy > 0 ? 1 : -1;
       tMode = (atEnd(tDir) && canLeave()) ? 'page' : 'phone';
-      if (tMode === 'page') releasing = true;
+      if (tMode === 'page') { releasing = true; setFree(true); }
     }
     if (tMode !== 'phone') return;
     e.preventDefault();
     if (!tDone && Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { tDone = true; step(tDir); }
   }, { passive: false });
   window.addEventListener('touchend', function () {
-    // A flick's momentum carries on for a moment after the finger lifts. A
-    // tap that didn't move isn't a swipe (it may be a link to further down).
-    userUntil = tMode !== null ? Date.now() + 1200 : 0;
     if (tMode === 'phone') hold();
     ty = null; tMode = null;
   }, { passive: true });
-  window.addEventListener('touchcancel', function () { userUntil = tMode !== null ? Date.now() + 1200 : 0; ty = null; tMode = null; }, { passive: true });
-  // A click (a nav link, a button) is never a swipe, whatever came before.
-  window.addEventListener('click', function () { userUntil = 0; }, true);
+  window.addEventListener('touchcancel', function () { ty = null; tMode = null; }, { passive: true });
 
   // Keyboard: the keys that scroll a page move one scene instead, while the
   // phone is in view (Home and End still go to the top and bottom).
@@ -363,44 +385,101 @@
     if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey && !onButton)) dir = 1;
     else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey && !onButton)) dir = -1;
     if (!dir) return;
-    if (!atPhone(rawP()) || (atEnd(dir) && canLeave())) { releasing = true; userUntil = Date.now() + 600; return; }
+    if (!atPhone(rawP()) || (atEnd(dir) && canLeave())) { releasing = true; setFree(true); return; }
     e.preventDefault();
-    releasing = false;
     step(dir);
   });
 
-  // A scroll of the visitor's own (a flick's momentum, the end of a wheel
-  // gesture) that lands on the phone stops there: arriving from above shows
-  // the first scene, from below the last. Any other scroll is left alone and
-  // the phone shows the scene for where the page is.
-  var queued = false;
+  // A flick that glides in from above or below eases to a stop on the
+  // phone by itself: the browser's own scroll snapping, with a stop at each
+  // scene, so nothing pulls against the scroll (on a phone that makes the
+  // pinned phone flicker). The stops are off while a swipe is carrying the
+  // page past the phone on purpose, and come back once it is well clear.
+  var rootEl = document.documentElement, marks = [];
+  function setFree(on) {
+    if (rootEl.classList.contains('hs-free') === on) return;
+    rootEl.classList.toggle('hs-free', on);
+    void getComputedStyle(rootEl).scrollSnapType; // before this scroll starts
+  }
+  function placeMarks() {
+    if (!marks.length) {
+
+      for (var m = 0; m < N; m++) {
+        var mk = document.createElement('span');
+        mk.className = 'hs-mark';
+        mk.setAttribute('aria-hidden', 'true');
+        stage.appendChild(mk);
+        marks.push(mk);
+      }
+    }
+    var top = stickTop(), r = run();
+    // No stop on the first scene: it sits close under the top of the page,
+    // and a stop there would spring small scrolls near the top back and forth.
+    // A swipe on the phone itself steps there; the stops catch the page
+    // coming back up from below.
+    marks.forEach(function (mk, m) {
+      mk.hidden = m === 0;
+      mk.style.top = Math.round(r * holdAt(m)) + 'px';
+      mk.style.scrollMarginTop = Math.round(top) + 'px';
+    });
+    rootEl.classList.toggle('hs-snap', snapReady && pinned && !reduce.matches);
+  }
+  // The stops come on once the page has loaded and settled: while it loads
+  // (fonts, the browser putting a reloaded page back where it was) they
+  // would pull it about.
+  // Until then the page doesn't glide either, so a reloaded page goes
+  // straight back to where it was instead of scrolling there.
+  var snapReady = false;
+  document.documentElement.classList.add('hs-loading');
+  function readySnap() { setTimeout(function () { snapReady = true; document.documentElement.classList.remove('hs-loading'); placeMarks(); }, 800); }
+  if (document.readyState === 'complete') readySnap();
+  else window.addEventListener('load', readySnap);
+  // When the page comes to rest on the phone, the phone shows the scene for
+  // where it is (screens don't flick past while it moves).
+  var endTimer = null, navUntil = 0;
+  // A link to further down the page goes where it points: no settling on the
+  // phone while it scrolls there.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a && a.getAttribute('href').length > 1) {
+      clearTimeout(endTimer);
+      navUntil = Date.now() + 1500;
+      // An ease under way would swallow the link's own scroll, so the link is
+      // followed here instead.
+      var to = easing && document.getElementById(a.getAttribute('href').slice(1));
+      if (to) {
+        easing = false;
+        e.preventDefault();
+        if (location.hash !== a.getAttribute('href') && history.pushState) history.pushState(null, '', a.getAttribute('href'));
+        to.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+      }
+    }
+  }, true);
   window.addEventListener('scroll', function () {
-    if (!pinned || queued) return;
-    queued = true;
-    requestAnimationFrame(function () {
-      queued = false;
+    if (!pinned) return;
+    clearTimeout(endTimer);
+    endTimer = setTimeout(function () {
+      easing = false;
       var p = rawP(), inside = inZone(p);
-      var theirs = Date.now() < userUntil && !releasing;
-      if (!theirs) {
-        // Not a swipe: follow the page.
-        if (inside && Date.now() > busyUntil) { var t2 = Math.min(N - 1, Math.floor(clamp(p) * N)); if (t2 !== scene) show(t2); }
+      if (!inside) {
+        // Well clear of the phone: the stops come back, so a flick back
+        // eases to a stop on it.
+        var away = (p < 0 ? -p : p - 1) * run();
+        if (away > smallViewport() * 0.5) { releasing = false; setFree(false); }
+        // Above the phone it waits on the first scene, below it on the last.
+        var edge = p < 0.5 ? 0 : N - 1;
+        if (edge !== scene && Date.now() > busyUntil) show(edge);
         wasIn = inside;
         return;
       }
-      if (inside && !wasIn) {
-        var n = p < 0.5 ? 0 : N - 1;
+      if (inside && Date.now() > busyUntil && Date.now() > navUntil) {
+        var n = Math.round(clamp(p) * (N - 1));
         if (n !== scene) show(n);
-        // Stop a touch flick's momentum here (a phone keeps gliding
-        // otherwise). Not with a mouse: hiding the scrollbar would shift it.
-        if (byTouch) {
-          var root = document.documentElement;
-          root.style.overflow = 'hidden';
-          setTimeout(function () { root.style.overflow = ''; }, 80);
-        }
+        setFree(false);
+        hold(true);
       }
       wasIn = inside;
-      if (inside) hold();
-    });
+    }, 140);
   }, { passive: true });
 
   // A phone's toolbar grows and shrinks the window as you scroll; that is no
