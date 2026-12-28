@@ -788,7 +788,7 @@ body.v2 .v2-root .hs-dots button:focus-visible{outline:2px solid var(--terracott
 /* pinned: the stage gets the scroll room, the phone stays put inside it */
 /* The pinned block is just the phone and caption, held in the middle of the
    screen; the stage adds the scroll room for the five scenes after it. */
-body.v2 .v2-root .v2-stage.is-pinned{display:block;height:calc(var(--pin-h,600px) + 240vh);height:calc(var(--pin-h,600px) + 240svh)}
+body.v2 .v2-root .v2-stage.is-pinned{display:block;height:calc(var(--pin-h,600px) + 300vh);height:calc(var(--pin-h,600px) + 300svh)}
 /* Centred with svh, so a phone toolbar showing or hiding never pushes the
    caption off the screen; the script reads this offset back. */
 body.v2 .v2-root .v2-stage.is-pinned .v2-pin{position:sticky;top:var(--pin-top,0px);top:calc(var(--pin-top,0px) + max(16px, (100svh - var(--pin-top,0px) - var(--pin-h,0px)) / 2))}
@@ -898,13 +898,3 @@ body.v2 .v2-root .v2-cubes:focus-visible{border-radius:16px}
 }
 @media (max-width:360px){body.v2 .v2-root .v2-cubes li{flex-basis:62%}}
 
-/* Hero phone: a stop at each scene, so a flick that glides in eases to a
-   stop on the phone (hero-scroll.js places them and turns this on). */
-html.hs-snap{scroll-snap-type:y proximity}
-html.hs-snap.hs-free{scroll-snap-type:none}
-body.v2 .v2-root .v2-stage .hs-mark{position:absolute;left:0;width:1px;height:1px;opacity:0;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
-
-/* The hero sets its own height as it loads; the browser keeping the page
-   "anchored" through that pulled a reloaded page about. */
-html.hs-snap{overflow-anchor:none}
-html.hs-loading{scroll-behavior:auto}
