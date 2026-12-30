@@ -899,9 +899,41 @@ body.v2 .v2-root .v2-cubes:focus-visible{border-radius:16px}
 @media (max-width:360px){body.v2 .v2-root .v2-cubes li{flex-basis:62%}}
 
 
-/* Why page: plain lists (the vision, who it's for, what members get) */
+/* Why page: the vision in cards (pairs side by side, three bio offerings) */
 body.v2 .v2-root .why-lead{margin-bottom:22px}
-body.v2 .v2-root .why-list{margin:0 0 18px;padding:0 0 0 1.2em;display:grid;gap:8px;color:var(--ink-2);line-height:1.6}
+body.v2 .v2-root .why-block{margin:0 0 56px}
+body.v2 .v2-root .why-block h2{font-size:clamp(1.8rem,3.4vw,2.4rem);margin:0 0 18px;max-width:22ch}
+body.v2 .v2-root .why-block h2 em{font-family:var(--display)}
+body.v2 .v2-root .why-duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+body.v2 .v2-root .why-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+body.v2 .v2-root .why-card-quiet{background:transparent}
+body.v2 .v2-root .why-card h3{font-size:1.2rem;margin:0 0 6px;color:var(--ink)}
+body.v2 .v2-root .why-card p:not(.why-label){margin:0;color:var(--ink-2);line-height:1.6}
+body.v2 .v2-root .why-card .why-label{margin:0 0 8px}
+body.v2 .v2-root .why-block .why-close{margin:16px 0 0;font-weight:700;color:var(--ink)}
+body.v2 .v2-root .why-list{margin:0;padding:0 0 0 1.1em;display:grid;gap:6px;color:var(--ink-2);line-height:1.55}
 body.v2 .v2-root .why-list li::marker{color:var(--terracotta)}
 body.v2 .v2-root .why-list-not li::marker{color:var(--ink-3)}
-body.v2 .v2-root .why-list b{color:var(--ink)}
+body.v2 .v2-root .why-three{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:t}
+body.v2 .v2-root .why-three li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 16px 54px}
+body.v2 .v2-root .why-three li::before{counter-increment:t;content:counter(t);position:absolute;left:16px;top:16px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--ivory);font-weight:700;font-size:.8rem}
+body.v2 .v2-root .why-three b{display:block;color:var(--ink)}
+body.v2 .v2-root .why-three span{display:block;color:var(--ink-2);font-size:.95rem;line-height:1.45;margin-top:2px}
+body.v2 .v2-root .why-fine-line{margin:14px 0 0;color:var(--ink-3);font-size:.95rem;line-height:1.55;max-width:70ch}
+body.v2 .v2-root .why-fine-line a{color:var(--ink);text-decoration:underline}
+@media (max-width:760px){
+  body.v2 .v2-root .why-block{margin-bottom:40px}
+  body.v2 .v2-root .why-block h2{font-size:1.75rem}
+  body.v2 .v2-root .why-duo,body.v2 .v2-root .why-three{grid-template-columns:1fr}
+  body.v2 .v2-root .why-card{padding:18px}
+  body.v2 .v2-root .why-more{margin:-12px 0 24px}
+}
+body.v2 .v2-root .why-more{margin:-28px 0 28px}
+body.v2 .v2-root .why-more summary{font-weight:700;color:var(--ink)}
+body.v2 .v2-root .why-more-body{padding:4px 18px 20px}
+body.v2 .v2-root .why-more-body > .why-label{margin:6px 0 10px}
+body.v2 .v2-root .why-more-body .why-label-gap{margin-top:22px}
+body.v2 .v2-root .why-more .why-card{background:var(--ivory,#F5F0E7);border-color:transparent}
+body.v2 .v2-root .why-more .why-three li{background:var(--ivory,#F5F0E7);border-color:transparent}
+body.v2 .v2-root .why-cta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 48px}
+body.v2 .v2-root .why-cta span{color:var(--ink-3);font-size:.95rem}
