@@ -898,3 +898,10 @@ body.v2 .v2-root .v2-cubes:focus-visible{border-radius:16px}
 }
 @media (max-width:360px){body.v2 .v2-root .v2-cubes li{flex-basis:62%}}
 
+
+/* Why page: plain lists (the vision, who it's for, what members get) */
+body.v2 .v2-root .why-lead{margin-bottom:22px}
+body.v2 .v2-root .why-list{margin:0 0 18px;padding:0 0 0 1.2em;display:grid;gap:8px;color:var(--ink-2);line-height:1.6}
+body.v2 .v2-root .why-list li::marker{color:var(--terracotta)}
+body.v2 .v2-root .why-list-not li::marker{color:var(--ink-3)}
+body.v2 .v2-root .why-list b{color:var(--ink)}
